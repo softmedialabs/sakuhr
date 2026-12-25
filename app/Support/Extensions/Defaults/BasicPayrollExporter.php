@@ -62,48 +62,47 @@ class BasicPayrollExporter implements PayrollExporterContract
                 }
 
                 $writer->openToFile('php://output');
-                $writer->addRow(Row::fromValues([
-                    'date',
-                    'employee_code',
-                    'employee_name',
-                    'status',
-                    'clock_in_at',
-                    'clock_out_at',
-                    'is_flagged_location',
-                    'notes',
-                ]));
 
-                $query = Attendance::query()
-                    ->with('employee:id,employee_code,full_name')
-                    ->whereDate('date', '>=', $startDate)
-                    ->whereDate('date', '<=', $endDate)
-                    ->orderBy('date')
-                    ->orderBy('id');
-
-                foreach ($query->lazy(500) as $attendance) {
-                    $employee = $attendance->employee;
-                    $employeeCode = $employee instanceof Employee ? (string) $employee->employee_code : '';
-                    $employeeName = $employee instanceof Employee ? (string) $employee->full_name : '';
-                    $clockIn = $attendance->clock_in_at !== null
-                        ? CarbonImmutable::parse($attendance->clock_in_at)->setTimezone($timezone)->format('Y-m-d H:i:s')
-                        : '';
-                    $clockOut = $attendance->clock_out_at !== null
-                        ? CarbonImmutable::parse($attendance->clock_out_at)->setTimezone($timezone)->format('Y-m-d H:i:s')
-                        : '';
-
+                try {
                     $writer->addRow(Row::fromValues([
-                        CarbonImmutable::parse($attendance->date)->format('Y-m-d'),
-                        $this->sanitizeCell($employeeCode),
-                        $this->sanitizeCell($employeeName),
-                        $this->sanitizeCell((string) $attendance->status),
-                        $clockIn,
-                        $clockOut,
-                        $attendance->is_flagged_location ? 'yes' : 'no',
-                        $this->sanitizeCell((string) ($attendance->notes ?? '')),
+                        'date',
+                        'employee_code',
+                        'employee_name',
+                        'status',
+                        'clock_in_at',
+                        'clock_out_at',
+                        'is_flagged_location',
+                        'notes',
                     ]));
-                }
 
-                $writer->close();
+                    $query = Attendance::query()
+                        ->with('employee:id,employee_code,full_name')
+                        ->whereDate('date', '>=', $startDate)
+                        ->whereDate('date', '<=', $endDate)
+                        ->orderBy('date')
+                        ->orderBy('id');
+
+                    foreach ($query->lazy(500) as $attendance) {
+                        $employee = $attendance->employee;
+                        $employeeCode = $employee instanceof Employee ? (string) $employee->employee_code : '';
+                        $employeeName = $employee instanceof Employee ? (string) $employee->full_name : '';
+                        $clockIn = $this->formatDateTime($attendance->clock_in_at, $timezone);
+                        $clockOut = $this->formatDateTime($attendance->clock_out_at, $timezone);
+
+                        $writer->addRow(Row::fromValues([
+                            $this->formatDate($attendance->date),
+                            $this->sanitizeCell($employeeCode),
+                            $this->sanitizeCell($employeeName),
+                            $this->sanitizeCell((string) $attendance->status),
+                            $clockIn,
+                            $clockOut,
+                            $attendance->is_flagged_location ? 'yes' : 'no',
+                            $this->sanitizeCell((string) ($attendance->notes ?? '')),
+                        ]));
+                    }
+                } finally {
+                    $writer->close();
+                }
             },
             200,
             [
@@ -112,6 +111,34 @@ class BasicPayrollExporter implements PayrollExporterContract
                 'X-Content-Type-Options' => 'nosniff',
             ]
         );
+    }
+
+    /**
+     * Format a date attribute as Y-m-d, reusing Carbon instances when available.
+     */
+    protected function formatDate(mixed $value): string
+    {
+        if ($value instanceof CarbonInterface) {
+            return CarbonImmutable::instance($value)->format('Y-m-d');
+        }
+
+        return CarbonImmutable::parse((string) $value)->format('Y-m-d');
+    }
+
+    /**
+     * Format a nullable timestamp attribute in the target company timezone.
+     */
+    protected function formatDateTime(mixed $value, string $timezone): string
+    {
+        if ($value === null || $value === '') {
+            return '';
+        }
+
+        $instant = $value instanceof CarbonInterface
+            ? CarbonImmutable::instance($value)
+            : CarbonImmutable::parse((string) $value);
+
+        return $instant->setTimezone($timezone)->format('Y-m-d H:i:s');
     }
 
     /**

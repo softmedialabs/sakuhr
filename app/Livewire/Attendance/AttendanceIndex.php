@@ -23,6 +23,11 @@ class AttendanceIndex extends Component
 {
     use WithPagination;
 
+    /**
+     * @var list<string>
+     */
+    private const ALLOWED_STATUSES = ['present', 'late', 'absent', 'leave'];
+
     public string $startDate = '';
 
     public string $endDate = '';
@@ -33,7 +38,7 @@ class AttendanceIndex extends Component
     {
         Gate::authorize('viewAny', Attendance::class);
 
-        [$defaultStart, $defaultEnd] = $this->defaultDateRange();
+        [$defaultStart, $defaultEnd] = $this->defaultDateRange($this->resolveTimezone());
         $this->startDate = $defaultStart;
         $this->endDate = $defaultEnd;
     }
@@ -55,7 +60,7 @@ class AttendanceIndex extends Component
 
     public function clearFilters(): void
     {
-        [$defaultStart, $defaultEnd] = $this->defaultDateRange();
+        [$defaultStart, $defaultEnd] = $this->defaultDateRange($this->resolveTimezone());
         $this->startDate = $defaultStart;
         $this->endDate = $defaultEnd;
         $this->statusFilter = '';
@@ -70,6 +75,13 @@ class AttendanceIndex extends Component
         abort_unless($user instanceof User, 403);
 
         $timezone = $this->resolveTimezone();
+        [$defaultStart, $defaultEnd] = $this->defaultDateRange($timezone);
+
+        $validStart = $this->isValidDate($this->startDate) ? $this->startDate : null;
+        $validEnd = $this->isValidDate($this->endDate) ? $this->endDate : null;
+        $validStatus = in_array($this->statusFilter, self::ALLOWED_STATUSES, true)
+            ? $this->statusFilter
+            : null;
 
         /** @var Builder<Model> $baseQuery */
         $baseQuery = Attendance::query()->select([
@@ -91,16 +103,16 @@ class AttendanceIndex extends Component
                 'employee.department:id,name',
             ]);
 
-        if ($this->startDate !== '') {
-            $query->whereDate('date', '>=', $this->startDate);
+        if ($validStart !== null) {
+            $query->whereDate('date', '>=', $validStart);
         }
 
-        if ($this->endDate !== '') {
-            $query->whereDate('date', '<=', $this->endDate);
+        if ($validEnd !== null) {
+            $query->whereDate('date', '<=', $validEnd);
         }
 
-        if ($this->statusFilter !== '') {
-            $query->where('status', $this->statusFilter);
+        if ($validStatus !== null) {
+            $query->where('status', $validStatus);
         }
 
         $attendances = $query
@@ -108,10 +120,9 @@ class AttendanceIndex extends Component
             ->orderByDesc('id')
             ->paginate(15);
 
-        [$defaultStart, $defaultEnd] = $this->defaultDateRange();
-        $hasFilters = $this->statusFilter !== ''
-            || $this->startDate !== $defaultStart
-            || $this->endDate !== $defaultEnd;
+        $hasFilters = $validStatus !== null
+            || ($validStart !== null && $validStart !== $defaultStart)
+            || ($validEnd !== null && $validEnd !== $defaultEnd);
 
         $canExport = Gate::allows('export', Attendance::class);
 
@@ -121,8 +132,8 @@ class AttendanceIndex extends Component
             'canExport' => $canExport,
             'hasFilters' => $hasFilters,
             'exportParams' => [
-                'start' => $this->startDate !== '' ? $this->startDate : $defaultStart,
-                'end' => $this->endDate !== '' ? $this->endDate : $defaultEnd,
+                'start' => $validStart ?? $defaultStart,
+                'end' => $validEnd ?? $defaultEnd,
             ],
         ]);
     }
@@ -144,10 +155,24 @@ class AttendanceIndex extends Component
      *
      * @return array{0: string, 1: string}
      */
-    protected function defaultDateRange(): array
+    protected function defaultDateRange(string $timezone): array
     {
-        $today = CarbonImmutable::now($this->resolveTimezone())->startOfDay();
+        $today = CarbonImmutable::now($timezone)->startOfDay();
 
         return [$today->startOfMonth()->toDateString(), $today->toDateString()];
+    }
+
+    /**
+     * Verify a live-bound date filter strictly matches the Y-m-d calendar format.
+     */
+    protected function isValidDate(string $value): bool
+    {
+        if ($value === '') {
+            return false;
+        }
+
+        $parsed = CarbonImmutable::createFromFormat('!Y-m-d', $value);
+
+        return $parsed instanceof CarbonImmutable && $parsed->format('Y-m-d') === $value;
     }
 }

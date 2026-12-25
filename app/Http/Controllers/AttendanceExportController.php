@@ -43,6 +43,10 @@ class AttendanceExportController extends Controller
             abort(422, 'Invalid date range.');
         }
 
+        if ($start->greaterThan($end)) {
+            abort(422, 'The end date must be on or after the start date.');
+        }
+
         $format = isset($validated['format']) && is_string($validated['format'])
             ? strtolower($validated['format'])
             : 'csv';

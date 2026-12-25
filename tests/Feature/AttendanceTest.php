@@ -490,4 +490,71 @@ class AttendanceTest extends TestCase
             ->call('clockIn')
             ->assertHasErrors(['attendance']);
     }
+
+    public function test_clock_in_timestamp_roundtrips_accurately_in_company_timezone_and_csv_export(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $employee = Employee::factory()->create(['join_date' => '2025-01-01']);
+
+        $service = $this->app->make(AttendanceService::class);
+        $created = $service->clockIn($employee, [
+            'lat' => self::OFFICE_LAT,
+            'lng' => self::OFFICE_LNG,
+            'photo' => UploadedFile::fake()->image('in.jpg', 200, 200),
+            'at' => CarbonImmutable::parse('2026-12-23 09:15:00', 'Asia/Jakarta'),
+        ]);
+
+        $reloaded = Attendance::query()->findOrFail($created->id);
+
+        $this->assertNotNull($reloaded->clock_in_at);
+        $this->assertSame(
+            '2026-12-23 09:15:00',
+            CarbonImmutable::instance($reloaded->clock_in_at)->setTimezone('Asia/Jakarta')->format('Y-m-d H:i:s')
+        );
+
+        $csvResponse = $this->actingAs($admin)->get(route('attendance.export', [
+            'start' => '2026-12-23',
+            'end' => '2026-12-23',
+            'format' => 'csv',
+        ]));
+
+        $csvResponse->assertOk();
+        $csvContent = $csvResponse->streamedContent();
+        $this->assertStringContainsString('2026-12-23 09:15:00', $csvContent);
+    }
+
+    public function test_private_selfie_route_returns_not_found_when_file_missing(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $employee = Employee::factory()->create();
+
+        $attendance = Attendance::factory()->create([
+            'employee_id' => $employee->id,
+            'date' => '2026-12-23',
+            'clock_in_photo_path' => 'attendance-photos/'.$employee->id.'/missing.png',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('attendance.photo', ['attendance' => $attendance, 'type' => 'in']))
+            ->assertNotFound();
+    }
+
+    public function test_attendance_export_rejects_inverted_single_bound_dates(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)
+            ->get(route('attendance.export', [
+                'start' => '2099-01-01',
+                'format' => 'csv',
+            ]))
+            ->assertStatus(422);
+
+        $this->actingAs($admin)
+            ->get(route('attendance.export', [
+                'end' => '2000-01-01',
+                'format' => 'csv',
+            ]))
+            ->assertStatus(422);
+    }
 }

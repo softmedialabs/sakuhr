@@ -10,6 +10,7 @@ use App\Models\LeaveRequest;
 use App\Models\WorkSchedule;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Validator;
 
 class CloseAttendanceDayCommand extends Command
@@ -101,12 +102,16 @@ class CloseAttendanceDayCommand extends Command
 
             $status = $approvedLeaveEmployeeIds->has($employee->id) ? 'leave' : 'absent';
 
-            Attendance::query()->create([
-                'employee_id' => $employee->id,
-                'date' => $dateString,
-                'status' => $status,
-                'is_flagged_location' => false,
-            ]);
+            try {
+                Attendance::query()->create([
+                    'employee_id' => $employee->id,
+                    'date' => $dateString,
+                    'status' => $status,
+                    'is_flagged_location' => false,
+                ]);
+            } catch (UniqueConstraintViolationException) {
+                continue;
+            }
 
             $createdCount++;
         }

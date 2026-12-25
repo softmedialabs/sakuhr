@@ -10,7 +10,9 @@ use App\Models\Employee;
 use App\Support\GeoDistance;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -64,18 +66,25 @@ class AttendanceService
         $photoPath = $this->storePhoto($employee, $validated['photo']);
         $status = $this->scheduleResolver->evaluateClockIn($employee, $timestamp);
         $notes = $this->combineNotes(null, $validated['notes'], $evaluation['reasons']);
+        $storageTimestamp = $timestamp->setTimezone($this->storageTimezone());
 
         try {
             $attendance = Attendance::query()->create([
                 'employee_id' => $employee->id,
                 'date' => $dateString,
-                'clock_in_at' => $timestamp,
+                'clock_in_at' => $storageTimestamp,
                 'clock_in_lat' => $validated['lat'],
                 'clock_in_lng' => $validated['lng'],
                 'clock_in_photo_path' => $photoPath,
                 'status' => $status,
                 'is_flagged_location' => $evaluation['is_flagged'],
                 'notes' => $notes,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            $this->deleteQuietly($photoPath);
+
+            throw ValidationException::withMessages([
+                'attendance' => 'You have already clocked in today.',
             ]);
         } catch (Throwable $exception) {
             $this->deleteQuietly($photoPath);
@@ -128,17 +137,48 @@ class AttendanceService
         );
 
         $photoPath = $this->storePhoto($employee, $validated['photo']);
-        $notes = $this->combineNotes($attendance->notes, $validated['notes'], $evaluation['reasons']);
+        $storageTimestamp = $timestamp->setTimezone($this->storageTimezone());
 
         try {
-            $attendance->update([
-                'clock_out_at' => $timestamp,
-                'clock_out_lat' => $validated['lat'],
-                'clock_out_lng' => $validated['lng'],
-                'clock_out_photo_path' => $photoPath,
-                'is_flagged_location' => (bool) $attendance->is_flagged_location || $evaluation['is_flagged'],
-                'notes' => $notes,
-            ]);
+            $attendance = DB::transaction(function () use (
+                $employee,
+                $dateString,
+                $storageTimestamp,
+                $validated,
+                $photoPath,
+                $evaluation,
+            ): Attendance {
+                $record = Attendance::query()
+                    ->where('employee_id', $employee->id)
+                    ->whereDate('date', $dateString)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $record instanceof Attendance || $record->clock_in_at === null) {
+                    throw ValidationException::withMessages([
+                        'attendance' => 'You must clock in before clocking out.',
+                    ]);
+                }
+
+                if ($record->clock_out_at !== null) {
+                    throw ValidationException::withMessages([
+                        'attendance' => 'You have already clocked out today.',
+                    ]);
+                }
+
+                $notes = $this->combineNotes($record->notes, $validated['notes'], $evaluation['reasons']);
+
+                $record->update([
+                    'clock_out_at' => $storageTimestamp,
+                    'clock_out_lat' => $validated['lat'],
+                    'clock_out_lng' => $validated['lng'],
+                    'clock_out_photo_path' => $photoPath,
+                    'is_flagged_location' => (bool) $record->is_flagged_location || $evaluation['is_flagged'],
+                    'notes' => $notes,
+                ]);
+
+                return $record;
+            });
         } catch (Throwable $exception) {
             $this->deleteQuietly($photoPath);
 
@@ -158,6 +198,16 @@ class AttendanceService
         $timezone = $settings?->timezone;
 
         return is_string($timezone) && $timezone !== '' ? $timezone : 'Asia/Jakarta';
+    }
+
+    /**
+     * Resolve the application storage timezone so persisted timestamps round-trip accurately.
+     */
+    protected function storageTimezone(): string
+    {
+        $timezone = config('app.timezone', 'UTC');
+
+        return is_string($timezone) && $timezone !== '' ? $timezone : 'UTC';
     }
 
     /**

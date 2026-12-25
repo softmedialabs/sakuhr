@@ -63,7 +63,7 @@
             </div>
         </div>
 
-        <div wire:loading class="border-b border-border-subtle bg-canvas px-5 py-2.5 text-xs font-medium text-teal-primary">
+        <div wire:loading role="status" class="border-b border-border-subtle bg-canvas px-5 py-2.5 text-xs font-medium text-teal-primary">
             Loading attendance records...
         </div>
 
@@ -147,6 +147,7 @@
                                                 href="{{ route('attendance.photo', ['attendance' => $attendance, 'type' => 'in']) }}"
                                                 target="_blank"
                                                 rel="noopener"
+                                                aria-label="View check-in selfie for {{ $attendance->employee?->full_name ?? 'employee' }} on {{ $attendance->date->format('Y-m-d') }}"
                                                 class="font-medium text-teal-primary hover:text-teal-hover"
                                             >
                                                 In
@@ -157,6 +158,7 @@
                                                 href="{{ route('attendance.photo', ['attendance' => $attendance, 'type' => 'out']) }}"
                                                 target="_blank"
                                                 rel="noopener"
+                                                aria-label="View check-out selfie for {{ $attendance->employee?->full_name ?? 'employee' }} on {{ $attendance->date->format('Y-m-d') }}"
                                                 class="font-medium text-teal-primary hover:text-teal-hover"
                                             >
                                                 Out

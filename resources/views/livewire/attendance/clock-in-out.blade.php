@@ -17,10 +17,16 @@
 
             navigator.geolocation.getCurrentPosition(
                 (position) => {
+                    if (!Number.isFinite(position.coords.latitude) || !Number.isFinite(position.coords.longitude)) {
+                        this.geoError = 'Received invalid GPS coordinates. Please try again.';
+                        this.locating = false;
+                        return;
+                    }
+
                     const lat = position.coords.latitude.toFixed(7);
                     const lng = position.coords.longitude.toFixed(7);
-                    this.$wire.set('lat', lat);
-                    this.$wire.set('lng', lng);
+                    this.$wire.set('lat', lat, false);
+                    this.$wire.set('lng', lng, false);
                     this.geoMessage = 'Location captured (' + lat + ', ' + lng + ').';
                     this.locating = false;
                 },
@@ -198,7 +204,7 @@
                     </button>
                 </div>
 
-                <p x-show="geoMessage" x-cloak class="text-xs font-medium text-status-present" x-text="geoMessage"></p>
+                <p x-show="geoMessage" x-cloak role="status" class="text-xs font-medium text-status-present" x-text="geoMessage"></p>
                 <p x-show="geoError" x-cloak role="alert" class="text-xs font-medium text-status-absent" x-text="geoError"></p>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -249,7 +255,7 @@
                     class="block min-h-11 w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm text-ink file:mr-3 file:rounded file:border-0 file:bg-teal-soft file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-teal-primary hover:file:bg-teal-soft"
                 >
 
-                <div wire:loading wire:target="photo" class="text-xs font-medium text-teal-primary">
+                <div wire:loading wire:target="photo" role="status" class="text-xs font-medium text-teal-primary">
                     Uploading selfie...
                 </div>
 
