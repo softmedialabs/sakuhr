@@ -15,105 +15,69 @@
     <title>{{ $pageTitle }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-base-200 text-base-content antialiased">
+<body class="min-h-screen bg-[#eef2f5] text-base-content antialiased">
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <div class="grid min-h-screen lg:grid-cols-12">
-        <aside class="sakuhr-auth-panel hidden flex-col justify-between p-10 text-neutral-content lg:col-span-5 lg:flex xl:p-14" aria-label="About SakuHR">
-            <div>
-                <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center gap-3 text-lg font-bold tracking-tight text-neutral-content no-underline">
-                    @if ($branding->logoUrl())
+    <div class="flex min-h-screen flex-col items-center justify-center px-4 py-8 sm:px-6 lg:px-8">
+        <main id="main-content" tabindex="-1" class="w-full max-w-[1040px]">
+            <div class="grid overflow-hidden rounded-[28px] bg-base-100 shadow-[0_24px_64px_-24px_rgba(15,23,42,0.14)] lg:min-h-[640px] lg:grid-cols-2">
+                <div class="hidden p-4 lg:flex lg:p-5">
+                    <div class="relative flex w-full flex-col overflow-hidden rounded-[24px] bg-[#0f766e]">
                         <img
-                            src="{{ $branding->logoUrl() }}"
-                            alt="{{ $appName }}"
-                            width="36"
-                            height="36"
-                            class="h-9 w-9 rounded-xl object-contain"
+                            src="{{ asset('images/login-team.jpg') }}"
+                            alt=""
+                            width="864"
+                            height="1152"
+                            fetchpriority="high"
+                            class="absolute inset-0 h-full w-full object-cover object-bottom"
                         >
+
+                        <div class="relative z-10 px-9 pt-10 xl:px-11 xl:pt-12">
+                            <p class="text-[2.15rem] font-bold leading-[1.12] tracking-[-0.025em] text-white xl:text-[2.5rem]">
+                                Simplify team<br>
+                                ops with
+                                <span class="relative inline-block whitespace-nowrap">
+                                    SakuHR.
+                                    <svg
+                                        class="mt-0.5 block h-2.5 w-full text-white/90"
+                                        viewBox="0 0 180 12"
+                                        fill="none"
+                                        aria-hidden="true"
+                                        preserveAspectRatio="none"
+                                    >
+                                        <path
+                                            d="M2 9.5C52 2.5 128 1.5 178 7"
+                                            stroke="currentColor"
+                                            stroke-width="3"
+                                            stroke-linecap="round"
+                                        ></path>
+                                    </svg>
+                                </span>
+                            </p>
+
+                            <p class="mt-4 max-w-[32ch] text-sm leading-relaxed text-[#f0fdfa]">
+                                Manage employee records, attendance, leave, and simple payroll in one calm workspace.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col justify-center px-7 py-10 sm:px-12 lg:px-14 lg:py-12">
+                    @hasSection('content')
+                        @yield('content')
                     @else
-                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-content" aria-hidden="true">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="4" y="4" width="16" height="16" rx="4"></rect>
-                                <path d="M8.5 12h7M8.5 15.5h4.5M8.5 8.5h7"></path>
-                            </svg>
-                        </span>
+                        {{ $slot ?? '' }}
                     @endif
-                    <span>{{ $appName }}</span>
-                </a>
-
-                <div class="mt-16 max-w-md">
-                    <h2 class="text-3xl font-bold leading-tight tracking-tight text-neutral-content">
-                        Calm, reliable HR operations for your team.
-                    </h2>
-                    <p class="mt-4 text-sm leading-relaxed text-sidebar-link">
-                        Manage employee records, daily attendance, cross-year leave requests, and flat monthly payroll in one self-hosted workspace.
-                    </p>
                 </div>
-
-                <ul class="mt-10 space-y-4 text-sm text-sidebar-link">
-                    <li class="flex items-start gap-3">
-                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-sidebar-surface text-sidebar-active" aria-hidden="true">
-                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"></path>
-                                <path d="M9.5 12.5l1.75 1.75 3.75-3.75"></path>
-                            </svg>
-                        </span>
-                        <span>Encrypted identity and banking records with strict role-based document access.</span>
-                    </li>
-                    <li class="flex items-start gap-3">
-                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-sidebar-surface text-sidebar-active" aria-hidden="true">
-                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="9"></circle>
-                                <path d="M12 7v5l3 2"></path>
-                            </svg>
-                        </span>
-                        <span>GPS and selfie check-ins, daily cutoff jobs, and streaming CSV/XLSX reports.</span>
-                    </li>
-                    <li class="flex items-start gap-3">
-                        <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-sidebar-surface text-sidebar-active" aria-hidden="true">
-                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M6 3h12a1 1 0 0 1 1 1v17l-3.5-2-3.5 2-3.5-2-3.5 2V4a1 1 0 0 1 1-1z"></path>
-                                <path d="M9 9h6M9 13h6"></path>
-                            </svg>
-                        </span>
-                        <span>Immutable finalized payroll periods with private PDF payslip snapshots.</span>
-                    </li>
-                </ul>
             </div>
+        </main>
 
-            <div class="border-t border-sidebar-border pt-6 text-xs text-ink-sidebar-muted">
-                <div>{!! $branding->attributionHtml() !!}</div>
+        <footer class="mt-5 text-center text-xs text-ink-muted">
+            <div>{!! $branding->attributionHtml() !!}</div>
+            @if ((string) $slots->render('app.footer') !== '')
                 <div class="mt-1">{{ $slots->render('app.footer') }}</div>
-            </div>
-        </aside>
-
-        <div class="flex min-h-screen flex-col lg:col-span-7">
-            <header class="navbar border-b border-base-300 bg-base-100 px-4 sm:px-6 lg:hidden">
-                <div class="flex flex-1 items-center gap-2.5">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-content" aria-hidden="true">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="4" y="4" width="16" height="16" rx="4"></rect>
-                            <path d="M8.5 12h7M8.5 15.5h4.5M8.5 8.5h7"></path>
-                        </svg>
-                    </span>
-                    <span class="text-base font-bold tracking-tight text-base-content">{{ $appName }}</span>
-                </div>
-                <span class="text-xs font-medium text-ink-muted">Self-hosted HRIS</span>
-            </header>
-
-            <main id="main-content" tabindex="-1" class="flex flex-1 items-center justify-center px-4 py-10 sm:px-6 lg:px-12">
-                @hasSection('content')
-                    @yield('content')
-                @else
-                    {{ $slot ?? '' }}
-                @endif
-            </main>
-
-            <footer class="border-t border-base-300 bg-base-100 px-4 py-4 text-center text-xs text-ink-muted lg:hidden">
-                <div>{!! $branding->attributionHtml() !!}</div>
-                <div>{{ $slots->render('app.footer') }}</div>
-            </footer>
-        </div>
+            @endif
+        </footer>
     </div>
 </body>
 </html>
