@@ -1,7 +1,7 @@
 <div class="space-y-6">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <h1 class="text-2xl font-semibold tracking-tight text-ink">Attendance</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-base-content">Attendance</h1>
             <p class="mt-1 text-sm text-ink-muted">
                 Review daily clock-in records, late flags, and location notes within your access scope ({{ $timezone }}).
             </p>
@@ -11,13 +11,13 @@
             <div class="flex flex-wrap items-center gap-2">
                 <a
                     href="{{ route('attendance.export', array_merge($exportParams, ['format' => 'csv'])) }}"
-                    class="inline-flex min-h-11 items-center justify-center rounded-md border border-border-subtle bg-surface px-4 py-2 text-sm font-medium text-ink no-underline transition-colors hover:border-teal-primary hover:text-teal-primary"
+                    class="btn btn-outline min-h-11 border-base-300 bg-base-100 text-base-content no-underline hover:border-primary hover:bg-base-100 hover:text-primary"
                 >
                     Export CSV
                 </a>
                 <a
                     href="{{ route('attendance.export', array_merge($exportParams, ['format' => 'xlsx'])) }}"
-                    class="inline-flex min-h-11 items-center justify-center rounded-md bg-teal-primary px-4 py-2 text-sm font-medium text-white no-underline transition-colors hover:bg-teal-hover"
+                    class="btn btn-primary min-h-11 no-underline"
                 >
                     Export XLSX
                 </a>
@@ -25,15 +25,15 @@
         @endif
     </div>
 
-    <section aria-label="Attendance records" class="rounded-lg border border-border-subtle bg-surface">
-        <div class="grid grid-cols-1 gap-4 border-b border-border-subtle p-5 sm:grid-cols-3">
+    <section aria-label="Attendance records" class="card overflow-hidden border border-base-300 bg-base-100" style="box-shadow: var(--shadow-card);">
+        <div class="grid grid-cols-1 gap-4 border-b border-base-300 p-5 sm:grid-cols-3">
             <div>
                 <label for="attendance-start-date" class="block text-xs font-medium text-ink-muted">Start date</label>
                 <input
                     id="attendance-start-date"
                     type="date"
                     wire:model.live="startDate"
-                    class="mt-1 block min-h-11 w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm tabular-nums text-ink focus:border-teal-primary"
+                    class="input input-bordered mt-1 min-h-11 w-full bg-surface-subtle tabular-nums"
                 >
             </div>
 
@@ -43,7 +43,7 @@
                     id="attendance-end-date"
                     type="date"
                     wire:model.live="endDate"
-                    class="mt-1 block min-h-11 w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm tabular-nums text-ink focus:border-teal-primary"
+                    class="input input-bordered mt-1 min-h-11 w-full bg-surface-subtle tabular-nums"
                 >
             </div>
 
@@ -52,7 +52,7 @@
                 <select
                     id="attendance-status-filter"
                     wire:model.live="statusFilter"
-                    class="mt-1 block min-h-11 w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm text-ink focus:border-teal-primary"
+                    class="select select-bordered mt-1 min-h-11 w-full bg-surface-subtle"
                 >
                     <option value="">All statuses</option>
                     <option value="present">Present</option>
@@ -63,17 +63,17 @@
             </div>
         </div>
 
-        <div wire:loading role="status" class="border-b border-border-subtle bg-canvas px-5 py-2.5 text-xs font-medium text-teal-primary">
+        <div wire:loading role="status" class="border-b border-base-300 bg-surface-subtle px-5 py-2.5 text-xs font-medium text-primary">
             Loading attendance records...
         </div>
 
         @if ($hasFilters)
-            <div class="flex items-center justify-between gap-3 border-b border-border-subtle bg-canvas px-5 py-2.5 text-xs text-ink-muted">
-                <span>Showing <span class="font-semibold tabular-nums text-ink">{{ $attendances->total() }}</span> matching record(s).</span>
+            <div class="flex items-center justify-between gap-3 border-b border-base-300 bg-surface-subtle px-5 py-2.5 text-xs text-ink-muted">
+                <span>Showing <span class="font-semibold tabular-nums text-base-content">{{ $attendances->total() }}</span> matching record(s).</span>
                 <button
                     type="button"
                     wire:click="clearFilters"
-                    class="min-h-8 rounded px-2 py-1 font-medium text-teal-primary hover:bg-teal-soft"
+                    class="btn btn-ghost btn-xs min-h-8 text-primary hover:bg-teal-soft"
                 >
                     Reset filters
                 </button>
@@ -82,7 +82,7 @@
 
         @if ($attendances->isEmpty())
             <div class="px-5 py-12 text-center">
-                <p class="text-sm font-medium text-ink">
+                <p class="text-sm font-medium text-base-content">
                     {{ $hasFilters ? 'No attendance records match the current filters.' : 'No attendance records found for this period.' }}
                 </p>
                 <p class="mt-1 text-xs text-ink-muted">
@@ -91,9 +91,9 @@
             </div>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[48rem] border-collapse text-left text-sm">
+                <table class="table min-w-[48rem]">
                     <thead>
-                        <tr class="border-b border-border-subtle bg-canvas text-xs font-medium text-ink-muted">
+                        <tr class="bg-surface-subtle text-xs font-semibold text-ink-muted">
                             <th scope="col" class="px-5 py-3">Date</th>
                             <th scope="col" class="px-5 py-3">Employee</th>
                             <th scope="col" class="px-5 py-3">Department</th>
@@ -104,21 +104,21 @@
                             <th scope="col" class="px-5 py-3">Notes</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-border-subtle">
+                    <tbody>
                         @foreach ($attendances as $attendance)
                             @php
                                 $statusClasses = match ((string) $attendance->status) {
-                                    'present' => 'text-status-present',
-                                    'late' => 'text-amber-text',
-                                    'absent' => 'text-status-absent',
-                                    'leave' => 'text-status-leave',
-                                    default => 'text-ink-muted',
+                                    'present' => 'bg-status-present-bg text-status-present',
+                                    'late' => 'bg-status-pending-bg text-status-pending',
+                                    'absent' => 'bg-status-absent-bg text-status-absent',
+                                    'leave' => 'bg-status-leave-bg text-status-leave',
+                                    default => 'bg-surface-subtle text-ink-muted',
                                 };
                             @endphp
-                            <tr>
-                                <td class="px-5 py-3 tabular-nums text-ink">{{ $attendance->date->format('Y-m-d') }}</td>
+                            <tr class="hover:bg-base-200/50">
+                                <td class="px-5 py-3 tabular-nums text-base-content">{{ $attendance->date->format('Y-m-d') }}</td>
                                 <td class="px-5 py-3">
-                                    <p class="font-medium text-ink">{{ $attendance->employee?->full_name ?? '-' }}</p>
+                                    <p class="font-medium text-base-content">{{ $attendance->employee?->full_name ?? '-' }}</p>
                                     <p class="text-xs tabular-nums text-ink-muted">{{ $attendance->employee?->employee_code ?? '' }}</p>
                                 </td>
                                 <td class="px-5 py-3 text-ink-muted">{{ $attendance->employee?->department?->name ?? '-' }}</td>
@@ -130,11 +130,11 @@
                                 </td>
                                 <td class="px-5 py-3">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <span class="text-xs font-semibold {{ $statusClasses }}">
+                                        <span class="badge border-0 px-2.5 py-2.5 text-xs font-semibold {{ $statusClasses }}">
                                             {{ ucfirst((string) $attendance->status) }}
                                         </span>
                                         @if ($attendance->is_flagged_location)
-                                            <span class="inline-flex items-center rounded border border-amber-indicator px-1.5 py-0.5 text-xs font-semibold text-amber-text">
+                                            <span class="badge border-0 bg-status-pending-bg px-2.5 py-2.5 text-xs font-semibold text-status-pending">
                                                 Flagged
                                             </span>
                                         @endif
@@ -148,7 +148,7 @@
                                                 target="_blank"
                                                 rel="noopener"
                                                 aria-label="View check-in selfie for {{ $attendance->employee?->full_name ?? 'employee' }} on {{ $attendance->date->format('Y-m-d') }}"
-                                                class="font-medium text-teal-primary hover:text-teal-hover"
+                                                class="font-medium text-primary hover:text-secondary"
                                             >
                                                 In
                                             </a>
@@ -159,7 +159,7 @@
                                                 target="_blank"
                                                 rel="noopener"
                                                 aria-label="View check-out selfie for {{ $attendance->employee?->full_name ?? 'employee' }} on {{ $attendance->date->format('Y-m-d') }}"
-                                                class="font-medium text-teal-primary hover:text-teal-hover"
+                                                class="font-medium text-primary hover:text-secondary"
                                             >
                                                 Out
                                             </a>
@@ -179,7 +179,7 @@
             </div>
 
             @if ($attendances->hasPages())
-                <div class="border-t border-border-subtle px-5 py-4">
+                <div class="border-t border-base-300 px-5 py-4">
                     {{ $attendances->links() }}
                 </div>
             @endif

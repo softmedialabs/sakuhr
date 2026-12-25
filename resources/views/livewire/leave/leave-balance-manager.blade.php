@@ -1,30 +1,30 @@
 <div class="space-y-6">
     <div>
-        <h1 class="text-2xl font-semibold tracking-tight text-ink">Leave Balances</h1>
+        <h1 class="text-2xl font-bold tracking-tight text-base-content">Leave Balances</h1>
         <p class="mt-1 text-sm text-ink-muted">
             Assign and update annual leave quotas per employee and leave type.
         </p>
     </div>
 
     @if ($statusMessage !== '')
-        <div role="status" class="rounded-lg border border-teal-primary/30 bg-teal-soft px-4 py-3 text-sm font-medium text-teal-hover">
+        <div role="status" class="alert border border-status-present/25 bg-status-present-bg text-sm font-medium text-status-present">
             {{ $statusMessage }}
         </div>
     @endif
 
-    <form wire:submit="save" class="rounded-lg border border-border-subtle bg-surface">
-        <div class="border-b border-border-subtle px-5 py-4">
-            <h2 class="text-base font-semibold text-ink">{{ $editingId !== null ? 'Edit leave balance' : 'Assign leave balance' }}</h2>
+    <form wire:submit="save" class="card overflow-hidden border border-base-300 bg-base-100" style="box-shadow: var(--shadow-card);">
+        <div class="border-b border-base-300 px-5 py-4">
+            <h2 class="text-base font-semibold text-base-content">{{ $editingId !== null ? 'Edit leave balance' : 'Assign leave balance' }}</h2>
         </div>
 
         <div class="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 lg:grid-cols-4 sm:p-6">
             <div>
-                <label for="balance-employee" class="block text-sm font-medium text-ink">Employee</label>
+                <label for="balance-employee" class="block text-sm font-medium text-base-content">Employee</label>
                 <select
                     id="balance-employee"
                     wire:model="employee_id"
                     required
-                    class="mt-1.5 block min-h-11 w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm text-ink focus:border-teal-primary"
+                    class="select select-bordered mt-1.5 min-h-11 w-full bg-surface-subtle @error('employee_id') select-error @enderror"
                 >
                     <option value="">Select employee</option>
                     @foreach ($employees as $employee)
@@ -37,12 +37,12 @@
             </div>
 
             <div>
-                <label for="balance-type" class="block text-sm font-medium text-ink">Leave type</label>
+                <label for="balance-type" class="block text-sm font-medium text-base-content">Leave type</label>
                 <select
                     id="balance-type"
                     wire:model="leave_type_id"
                     required
-                    class="mt-1.5 block min-h-11 w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm text-ink focus:border-teal-primary"
+                    class="select select-bordered mt-1.5 min-h-11 w-full bg-surface-subtle @error('leave_type_id') select-error @enderror"
                 >
                     <option value="">Select leave type</option>
                     @foreach ($leaveTypes as $leaveType)
@@ -55,7 +55,7 @@
             </div>
 
             <div>
-                <label for="balance-year" class="block text-sm font-medium text-ink">Year</label>
+                <label for="balance-year" class="block text-sm font-medium text-base-content">Year</label>
                 <input
                     id="balance-year"
                     type="number"
@@ -63,7 +63,7 @@
                     max="2100"
                     wire:model="year"
                     required
-                    class="mt-1.5 block min-h-11 w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm tabular-nums text-ink focus:border-teal-primary"
+                    class="input input-bordered mt-1.5 min-h-11 w-full bg-surface-subtle tabular-nums @error('year') input-error @enderror"
                 >
                 @error('year')
                     <p role="alert" class="mt-1.5 text-xs font-medium text-status-absent">{{ $message }}</p>
@@ -71,7 +71,7 @@
             </div>
 
             <div>
-                <label for="balance-quota" class="block text-sm font-medium text-ink">Quota (days)</label>
+                <label for="balance-quota" class="block text-sm font-medium text-base-content">Quota (days)</label>
                 <input
                     id="balance-quota"
                     type="number"
@@ -79,7 +79,7 @@
                     max="366"
                     wire:model="quota"
                     required
-                    class="mt-1.5 block min-h-11 w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm tabular-nums text-ink focus:border-teal-primary"
+                    class="input input-bordered mt-1.5 min-h-11 w-full bg-surface-subtle tabular-nums @error('quota') input-error @enderror"
                 >
                 @error('quota')
                     <p role="alert" class="mt-1.5 text-xs font-medium text-status-absent">{{ $message }}</p>
@@ -87,14 +87,14 @@
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-end gap-3 border-t border-border-subtle bg-canvas px-5 py-4 sm:px-6">
-            <span wire:loading wire:target="save,edit" class="mr-auto text-xs font-medium text-teal-primary">Saving balance...</span>
+        <div class="flex flex-wrap items-center justify-end gap-3 border-t border-base-300 bg-surface-subtle px-5 py-4 sm:px-6">
+            <span wire:loading wire:target="save,edit" class="mr-auto text-xs font-medium text-primary">Saving balance...</span>
 
             @if ($editingId !== null)
                 <button
                     type="button"
                     wire:click="resetForm"
-                    class="inline-flex min-h-11 items-center justify-center rounded-md border border-border-subtle bg-surface px-4 py-2 text-sm font-medium text-ink hover:border-teal-primary hover:text-teal-primary"
+                    class="btn btn-outline min-h-11 border-base-300 bg-base-100 text-base-content hover:border-primary hover:bg-base-100 hover:text-primary"
                 >
                     Cancel
                 </button>
@@ -103,16 +103,16 @@
             <button
                 type="submit"
                 wire:loading.attr="disabled"
-                class="inline-flex min-h-11 items-center justify-center rounded-md bg-teal-primary px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-teal-hover disabled:opacity-60"
+                class="btn btn-primary min-h-11"
             >
                 {{ $editingId !== null ? 'Update balance' : 'Save balance' }}
             </button>
         </div>
     </form>
 
-    <section aria-labelledby="balances-list-heading" class="rounded-lg border border-border-subtle bg-surface">
-        <div class="flex flex-col gap-4 border-b border-border-subtle p-5 sm:flex-row sm:items-end sm:justify-between">
-            <h2 id="balances-list-heading" class="text-base font-semibold text-ink">Employee balances</h2>
+    <section aria-labelledby="balances-list-heading" class="card overflow-hidden border border-base-300 bg-base-100" style="box-shadow: var(--shadow-card);">
+        <div class="flex flex-col gap-4 border-b border-base-300 p-5 sm:flex-row sm:items-end sm:justify-between">
+            <h2 id="balances-list-heading" class="text-base font-semibold text-base-content">Employee balances</h2>
 
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
@@ -123,7 +123,7 @@
                         min="2000"
                         max="2100"
                         wire:model.live="yearFilter"
-                        class="mt-1 block min-h-10 w-full rounded-md border border-border-subtle bg-surface px-3 py-1.5 text-sm tabular-nums text-ink focus:border-teal-primary"
+                        class="input input-bordered mt-1 min-h-10 w-full bg-surface-subtle tabular-nums"
                     >
                 </div>
 
@@ -132,7 +132,7 @@
                     <select
                         id="balance-filter-type"
                         wire:model.live="leaveTypeFilter"
-                        class="mt-1 block min-h-10 w-full rounded-md border border-border-subtle bg-surface px-3 py-1.5 text-sm text-ink focus:border-teal-primary"
+                        class="select select-bordered mt-1 min-h-10 w-full bg-surface-subtle"
                     >
                         <option value="">All types</option>
                         @foreach ($leaveTypes as $leaveType)
@@ -143,20 +143,20 @@
             </div>
         </div>
 
-        <div wire:loading role="status" class="border-b border-border-subtle bg-canvas px-5 py-2.5 text-xs font-medium text-teal-primary">
+        <div wire:loading role="status" class="border-b border-base-300 bg-surface-subtle px-5 py-2.5 text-xs font-medium text-primary">
             Loading balances...
         </div>
 
         @if ($balances->isEmpty())
             <div class="px-5 py-10 text-center">
-                <p class="text-sm font-medium text-ink">No leave balances found for this filter.</p>
+                <p class="text-sm font-medium text-base-content">No leave balances found for this filter.</p>
                 <p class="mt-1 text-xs text-ink-muted">Assign a balance above or change the selected year.</p>
             </div>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[40rem] border-collapse text-left text-sm">
+                <table class="table min-w-[40rem]">
                     <thead>
-                        <tr class="border-b border-border-subtle bg-canvas text-xs font-medium text-ink-muted">
+                        <tr class="bg-surface-subtle text-xs font-semibold text-ink-muted">
                             <th scope="col" class="px-5 py-3">Employee</th>
                             <th scope="col" class="px-5 py-3">Leave type</th>
                             <th scope="col" class="px-5 py-3">Year</th>
@@ -166,28 +166,30 @@
                             <th scope="col" class="px-5 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-border-subtle">
+                    <tbody>
                         @foreach ($balances as $balance)
                             @php
                                 $remaining = max(0, (int) $balance->quota - (int) $balance->used);
                             @endphp
-                            <tr wire:key="leave-balance-{{ $balance->id }}">
+                            <tr wire:key="leave-balance-{{ $balance->id }}" class="hover:bg-base-200/50">
                                 <td class="px-5 py-3">
-                                    <p class="font-medium text-ink">{{ $balance->employee?->full_name ?? '-' }}</p>
+                                    <p class="font-medium text-base-content">{{ $balance->employee?->full_name ?? '-' }}</p>
                                     <p class="text-xs tabular-nums text-ink-muted">{{ $balance->employee?->employee_code ?? '' }}</p>
                                 </td>
-                                <td class="px-5 py-3 text-ink">{{ $balance->leaveType?->name ?? '-' }}</td>
+                                <td class="px-5 py-3 text-base-content">{{ $balance->leaveType?->name ?? '-' }}</td>
                                 <td class="px-5 py-3 tabular-nums text-ink-muted">{{ (int) $balance->year }}</td>
-                                <td class="px-5 py-3 text-right tabular-nums text-ink">{{ (int) $balance->quota }}</td>
+                                <td class="px-5 py-3 text-right tabular-nums text-base-content">{{ (int) $balance->quota }}</td>
                                 <td class="px-5 py-3 text-right tabular-nums text-ink-muted">{{ (int) $balance->used }}</td>
-                                <td class="px-5 py-3 text-right font-semibold tabular-nums {{ $remaining > 0 ? 'text-status-present' : 'text-amber-text' }}">
-                                    {{ $remaining }}
+                                <td class="px-5 py-3 text-right">
+                                    <span class="badge border-0 px-2.5 py-2.5 text-xs font-semibold tabular-nums {{ $remaining > 0 ? 'bg-status-present-bg text-status-present' : 'bg-status-pending-bg text-status-pending' }}">
+                                        {{ $remaining }}
+                                    </span>
                                 </td>
                                 <td class="px-5 py-3 text-right">
                                     <button
                                         type="button"
                                         wire:click="edit({{ $balance->id }})"
-                                        class="inline-flex min-h-9 items-center rounded-md border border-border-subtle px-3 py-1.5 text-xs font-medium text-ink hover:border-teal-primary hover:text-teal-primary"
+                                        class="btn btn-sm btn-outline min-h-9 border-base-300 bg-base-100 text-base-content hover:border-primary hover:bg-base-100 hover:text-primary"
                                     >
                                         Edit
                                     </button>
@@ -199,7 +201,7 @@
             </div>
 
             @if ($balances->hasPages())
-                <div class="border-t border-border-subtle px-5 py-4">
+                <div class="border-t border-base-300 px-5 py-4">
                     {{ $balances->links() }}
                 </div>
             @endif

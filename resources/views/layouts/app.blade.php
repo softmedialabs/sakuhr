@@ -49,7 +49,7 @@
     $pageTitle = $pageHeading !== '' ? $pageHeading.' | '.$appName : $appName;
 @endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="sakuhr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -58,13 +58,13 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="min-h-screen bg-canvas text-ink antialiased">
+<body class="min-h-screen bg-base-200 text-base-content antialiased">
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <div class="flex min-h-screen w-full">
-        <aside class="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-ink lg:flex">
+        <aside class="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-neutral text-neutral-content lg:flex">
             <div class="flex h-16 items-center border-b border-sidebar-border px-5">
-                <a href="{{ route('dashboard') }}" wire:navigate class="inline-flex min-h-11 items-center gap-3 text-base font-bold tracking-tight text-sidebar-ink no-underline">
+                <a href="{{ route('dashboard') }}" wire:navigate class="inline-flex min-h-11 items-center gap-3 text-base font-bold tracking-tight text-neutral-content no-underline">
                     @if ($branding->logoUrl())
                         <img
                             src="{{ $branding->logoUrl() }}"
@@ -74,12 +74,10 @@
                             class="h-8 w-8 rounded-lg object-contain"
                         >
                     @else
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-primary text-white" aria-hidden="true">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-content" aria-hidden="true">
                             <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect x="4" y="4" width="16" height="16" rx="4"></rect>
-                                <path d="M8.5 12h7"></path>
-                                <path d="M8.5 15.5h4.5"></path>
-                                <path d="M8.5 8.5h7"></path>
+                                <path d="M8.5 12h7M8.5 15.5h4.5M8.5 8.5h7"></path>
                             </svg>
                         </span>
                     @endif
@@ -87,13 +85,13 @@
                 </a>
             </div>
 
-            <nav aria-label="Primary navigation" class="flex-1 overflow-y-auto px-3 py-5">
+            <nav aria-label="Primary navigation" class="flex-1 overflow-y-auto px-3 py-4">
                 @foreach ($visibleNavGroups as $groupName => $items)
-                    <div class="{{ $loop->first ? '' : 'mt-6 pt-1' }}">
-                        <p class="mb-2 px-3 text-xs font-medium text-ink-sidebar-muted">
+                    <div class="{{ $loop->first ? '' : 'mt-5' }}">
+                        <p class="mb-1.5 px-3 text-xs font-medium text-ink-sidebar-muted">
                             {{ $groupName === 'primary' ? 'Workspace' : ucfirst($groupName) }}
                         </p>
-                        <ul class="space-y-1">
+                        <ul class="menu menu-md w-full gap-0.5 p-0">
                             @foreach ($items as $item)
                                 @php
                                     $routeName = (string) $item['route'];
@@ -107,7 +105,7 @@
                                         href="{{ $href }}"
                                         wire:navigate
                                         @if ($isActive) aria-current="page" @endif
-                                        class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium {{ $isActive ? 'bg-sidebar-surface text-sidebar-ink' : 'text-sidebar-link hover:bg-sidebar-hover hover:text-sidebar-ink' }}"
+                                        class="min-h-11 rounded-xl px-3 font-medium {{ $isActive ? 'bg-sidebar-surface text-sidebar-ink' : 'text-sidebar-link hover:bg-sidebar-hover hover:text-sidebar-ink' }}"
                                     >
                                         <span class="{{ $isActive ? 'text-sidebar-active' : 'text-ink-sidebar-muted' }}">
                                             @include('partials.nav-icon', ['name' => $icon])
@@ -126,9 +124,11 @@
 
                 <div class="rounded-xl bg-sidebar-hover p-3">
                     <div class="flex items-center gap-3">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-primary text-xs font-bold text-white" aria-hidden="true">
-                            {{ $initials !== '' ? $initials : 'U' }}
-                        </span>
+                        <div class="avatar avatar-placeholder shrink-0" aria-hidden="true">
+                            <div class="w-9 rounded-lg bg-primary text-xs font-bold text-primary-content">
+                                <span>{{ $initials !== '' ? $initials : 'U' }}</span>
+                            </div>
+                        </div>
                         <div class="min-w-0 flex-1">
                             <p class="truncate text-sm font-semibold text-sidebar-ink">{{ $userName }}</p>
                             <p class="truncate text-xs text-ink-sidebar-muted">{{ ucfirst($userRole) }}</p>
@@ -139,7 +139,7 @@
                         @csrf
                         <button
                             type="submit"
-                            class="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-sidebar-border bg-sidebar px-3 py-1.5 text-xs font-semibold text-sidebar-link hover:border-sidebar-active/50 hover:text-sidebar-ink"
+                            class="btn btn-sm btn-outline min-h-10 w-full border-sidebar-border bg-neutral text-sidebar-link hover:border-sidebar-active/60 hover:bg-sidebar-surface hover:text-sidebar-ink"
                         >
                             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
@@ -154,47 +154,48 @@
         </aside>
 
         <div class="flex min-w-0 flex-1 flex-col">
-            <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-border-subtle bg-surface/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
-                <div class="flex min-w-0 items-center gap-3">
+            <header class="navbar sticky top-0 z-20 min-h-16 border-b border-base-300 bg-base-100/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+                <div class="flex min-w-0 flex-1 items-center gap-3">
                     <button
                         type="button"
                         id="mobile-nav-open"
                         aria-expanded="false"
                         aria-controls="mobile-nav-dialog"
                         aria-label="Open navigation"
-                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface text-ink hover:border-teal-primary hover:text-teal-primary lg:hidden"
+                        class="btn btn-square btn-ghost h-11 w-11 border border-base-300 lg:hidden"
                     >
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                             <path d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
                     </button>
 
-                    <span class="truncate text-sm font-bold text-ink lg:hidden">{{ $appName }}</span>
+                    <span class="truncate text-sm font-bold text-base-content lg:hidden">{{ $appName }}</span>
 
-                    <div class="hidden min-w-0 items-center gap-2 text-sm lg:flex">
-                        <span class="text-ink-muted">{{ $appName }}</span>
-                        <span class="text-border-subtle" aria-hidden="true">/</span>
-                        <span class="truncate font-semibold text-ink">{{ $pageHeading }}</span>
+                    <div class="breadcrumbs hidden p-0 text-sm lg:block">
+                        <ul>
+                            <li class="text-ink-muted">{{ $appName }}</li>
+                            <li class="font-semibold text-base-content">{{ $pageHeading }}</li>
+                        </ul>
                     </div>
                 </div>
 
-                <div class="flex shrink-0 items-center gap-3">
+                <div class="flex shrink-0 items-center gap-2.5">
                     {{ $slots->render('app.header.actions') }}
 
                     @if (Route::has('attendance.clock') && ! request()->routeIs('attendance.clock'))
                         <a
                             href="{{ route('attendance.clock') }}"
                             wire:navigate
-                            class="hidden min-h-9 items-center gap-2 rounded-lg bg-teal-soft px-3 py-1.5 text-xs font-semibold text-teal-hover hover:bg-teal-border/40 sm:inline-flex"
+                            class="btn btn-sm hidden min-h-9 border-teal-border bg-teal-soft font-semibold text-teal-hover hover:bg-teal-border/40 sm:inline-flex"
                         >
                             @include('partials.nav-icon', ['name' => 'clock', 'class' => 'h-3.5 w-3.5'])
                             <span>Clock In / Out</span>
                         </a>
                     @endif
 
-                    <span class="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-subtle px-2.5 py-1 text-xs font-semibold text-ink-muted">
-                        <span class="h-1.5 w-1.5 rounded-full bg-teal-primary" aria-hidden="true"></span>
-                        <span>{{ ucfirst($userRole) }}</span>
+                    <span class="badge badge-outline border-base-300 bg-base-100 px-3 py-2.5 text-xs font-semibold text-ink-muted">
+                        <span class="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+                        {{ ucfirst($userRole) }}
                     </span>
                 </div>
             </header>
@@ -209,7 +210,7 @@
                 </div>
             </main>
 
-            <footer class="border-t border-border-subtle bg-surface px-4 py-4 text-xs text-ink-muted sm:px-6 lg:px-8">
+            <footer class="border-t border-base-300 bg-base-100 px-4 py-4 text-xs text-ink-muted sm:px-6 lg:px-8">
                 <div class="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>{!! $branding->attributionHtml() !!}</div>
                     <div>{{ $slots->render('app.footer') }}</div>
@@ -221,12 +222,12 @@
     <dialog
         id="mobile-nav-dialog"
         aria-label="Mobile navigation"
-        class="mobile-nav-dialog m-0 h-full max-h-full w-72 max-w-[85vw] border-r border-sidebar-border bg-sidebar p-0 text-sidebar-ink shadow-xl"
+        class="mobile-nav-dialog m-0 h-full max-h-full w-72 max-w-[85vw] border-r border-sidebar-border bg-neutral p-0 text-neutral-content shadow-xl"
     >
         <div class="flex h-full flex-col">
             <div class="flex h-16 items-center justify-between border-b border-sidebar-border px-4">
                 <span class="inline-flex items-center gap-2.5 text-base font-bold text-sidebar-ink">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-primary text-white" aria-hidden="true">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-content" aria-hidden="true">
                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="4" y="4" width="16" height="16" rx="4"></rect>
                             <path d="M8.5 12h7M8.5 15.5h4.5M8.5 8.5h7"></path>
@@ -238,7 +239,7 @@
                     type="button"
                     id="mobile-nav-close"
                     aria-label="Close navigation"
-                    class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-sidebar-border bg-sidebar-hover text-sidebar-ink hover:border-sidebar-active/60"
+                    class="btn btn-square btn-ghost h-11 w-11 border border-sidebar-border bg-sidebar-hover text-sidebar-ink hover:border-sidebar-active/60"
                 >
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
                         <path d="M6 6l12 12M18 6l-12 12"></path>
@@ -246,13 +247,13 @@
                 </button>
             </div>
 
-            <nav aria-label="Mobile navigation links" class="flex-1 overflow-y-auto px-3 py-5">
+            <nav aria-label="Mobile navigation links" class="flex-1 overflow-y-auto px-3 py-4">
                 @foreach ($visibleNavGroups as $groupName => $items)
-                    <div class="{{ $loop->first ? '' : 'mt-6 pt-1' }}">
-                        <p class="mb-2 px-3 text-xs font-medium text-ink-sidebar-muted">
+                    <div class="{{ $loop->first ? '' : 'mt-5' }}">
+                        <p class="mb-1.5 px-3 text-xs font-medium text-ink-sidebar-muted">
                             {{ $groupName === 'primary' ? 'Workspace' : ucfirst($groupName) }}
                         </p>
-                        <ul class="space-y-1">
+                        <ul class="menu menu-md w-full gap-0.5 p-0">
                             @foreach ($items as $item)
                                 @php
                                     $routeName = (string) $item['route'];
@@ -267,7 +268,7 @@
                                         wire:navigate
                                         data-mobile-nav-link
                                         @if ($isActive) aria-current="page" @endif
-                                        class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium {{ $isActive ? 'bg-sidebar-surface text-sidebar-ink' : 'text-sidebar-link hover:bg-sidebar-hover hover:text-sidebar-ink' }}"
+                                        class="min-h-11 rounded-xl px-3 font-medium {{ $isActive ? 'bg-sidebar-surface text-sidebar-ink' : 'text-sidebar-link hover:bg-sidebar-hover hover:text-sidebar-ink' }}"
                                     >
                                         <span class="{{ $isActive ? 'text-sidebar-active' : 'text-ink-sidebar-muted' }}">
                                             @include('partials.nav-icon', ['name' => $icon])
@@ -290,7 +291,7 @@
                         @csrf
                         <button
                             type="submit"
-                            class="flex min-h-11 w-full items-center justify-center rounded-lg border border-sidebar-border bg-sidebar px-3 py-2 text-xs font-semibold text-sidebar-link hover:border-sidebar-active/50 hover:text-sidebar-ink"
+                            class="btn btn-sm btn-outline min-h-11 w-full border-sidebar-border bg-neutral text-sidebar-link hover:border-sidebar-active/60 hover:bg-sidebar-surface hover:text-sidebar-ink"
                         >
                             Sign out
                         </button>

@@ -1,7 +1,7 @@
 <div class="space-y-6">
     <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-            <h1 class="text-2xl font-semibold tracking-tight text-ink">Employees</h1>
+            <h1 class="text-2xl font-bold tracking-tight text-base-content">Employees</h1>
             <p class="mt-1 text-sm text-ink-muted">
                 Browse employee profiles, departments, and employment status within your access scope.
             </p>
@@ -11,7 +11,7 @@
             <a
                 href="{{ route('employees.create') }}"
                 wire:navigate
-                class="inline-flex min-h-11 items-center justify-center rounded-md bg-teal-primary px-4 py-2 text-sm font-medium text-white no-underline transition-colors hover:bg-teal-hover"
+                class="btn btn-primary min-h-11 no-underline"
             >
                 Add employee
             </a>
@@ -19,13 +19,13 @@
     </div>
 
     @if (session('status'))
-        <div role="status" class="rounded-lg border border-teal-primary/30 bg-teal-soft px-4 py-3 text-sm font-medium text-teal-hover">
+        <div role="status" class="alert border border-status-present/25 bg-status-present-bg text-sm font-medium text-status-present">
             {{ session('status') }}
         </div>
     @endif
 
-    <section aria-label="Employee directory" class="rounded-lg border border-border-subtle bg-surface">
-        <div class="grid grid-cols-1 gap-4 border-b border-border-subtle p-5 sm:grid-cols-2 lg:grid-cols-4">
+    <section aria-label="Employee directory" class="card overflow-hidden border border-base-300 bg-base-100" style="box-shadow: var(--shadow-card);">
+        <div class="grid grid-cols-1 gap-4 border-b border-base-300 p-5 sm:grid-cols-2 lg:grid-cols-4">
             <div class="lg:col-span-2">
                 <label for="employee-search" class="block text-xs font-medium text-ink-muted">Search</label>
                 <input
@@ -33,7 +33,7 @@
                     type="search"
                     wire:model.live.debounce.250ms="search"
                     placeholder="Name, code, or email"
-                    class="mt-1 block min-h-11 w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-teal-primary"
+                    class="input input-bordered mt-1 min-h-11 w-full bg-surface-subtle"
                 >
             </div>
 
@@ -42,7 +42,7 @@
                 <select
                     id="employee-department-filter"
                     wire:model.live="departmentFilter"
-                    class="mt-1 block min-h-11 w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm text-ink focus:border-teal-primary"
+                    class="select select-bordered mt-1 min-h-11 w-full bg-surface-subtle"
                 >
                     <option value="">All departments</option>
                     @foreach ($departments as $department)
@@ -56,7 +56,7 @@
                 <select
                     id="employee-status-filter"
                     wire:model.live="statusFilter"
-                    class="mt-1 block min-h-11 w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm text-ink focus:border-teal-primary"
+                    class="select select-bordered mt-1 min-h-11 w-full bg-surface-subtle"
                 >
                     <option value="">All statuses</option>
                     <option value="active">Active</option>
@@ -66,17 +66,17 @@
             </div>
         </div>
 
-        <div wire:loading class="border-b border-border-subtle bg-canvas px-5 py-2.5 text-xs font-medium text-teal-primary">
+        <div wire:loading class="border-b border-base-300 bg-surface-subtle px-5 py-2.5 text-xs font-medium text-primary">
             Filtering employees...
         </div>
 
         @if ($hasFilters)
-            <div class="flex items-center justify-between gap-3 border-b border-border-subtle bg-canvas px-5 py-2.5 text-xs text-ink-muted">
-                <span>Showing <span class="font-semibold tabular-nums text-ink">{{ $employees->total() }}</span> matching record(s).</span>
+            <div class="flex items-center justify-between gap-3 border-b border-base-300 bg-surface-subtle px-5 py-2.5 text-xs text-ink-muted">
+                <span>Showing <span class="font-semibold tabular-nums text-base-content">{{ $employees->total() }}</span> matching record(s).</span>
                 <button
                     type="button"
                     wire:click="clearFilters"
-                    class="min-h-8 rounded px-2 py-1 font-medium text-teal-primary hover:bg-teal-soft"
+                    class="btn btn-ghost btn-xs min-h-8 text-primary hover:bg-teal-soft"
                 >
                     Clear filters
                 </button>
@@ -85,7 +85,7 @@
 
         @if ($employees->isEmpty())
             <div class="px-5 py-12 text-center">
-                <p class="text-sm font-medium text-ink">
+                <p class="text-sm font-medium text-base-content">
                     {{ $hasFilters ? 'No employees match the current filters.' : 'No employees found in your access scope.' }}
                 </p>
                 <p class="mt-1 text-xs text-ink-muted">
@@ -100,9 +100,9 @@
             </div>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[44rem] border-collapse text-left text-sm">
+                <table class="table min-w-[44rem]">
                     <thead>
-                        <tr class="border-b border-border-subtle bg-canvas text-xs font-medium text-ink-muted">
+                        <tr class="bg-surface-subtle text-xs font-semibold text-ink-muted">
                             <th scope="col" class="px-5 py-3">Employee</th>
                             <th scope="col" class="px-5 py-3">Code</th>
                             <th scope="col" class="px-5 py-3">Department</th>
@@ -112,22 +112,22 @@
                             <th scope="col" class="px-5 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-border-subtle">
+                    <tbody>
                         @foreach ($employees as $employee)
                             @php
                                 $statusClasses = match ((string) $employee->employment_status) {
-                                    'active' => 'text-status-present',
-                                    'probation' => 'text-amber-text',
-                                    'resigned' => 'text-status-absent',
-                                    default => 'text-ink-muted',
+                                    'active' => 'bg-status-present-bg text-status-present',
+                                    'probation' => 'bg-status-pending-bg text-status-pending',
+                                    'resigned' => 'bg-status-absent-bg text-status-absent',
+                                    default => 'bg-surface-subtle text-ink-muted',
                                 };
                             @endphp
-                            <tr>
+                            <tr class="hover:bg-base-200/50">
                                 <td class="px-5 py-3">
                                     <a
                                         href="{{ route('employees.show', $employee) }}"
                                         wire:navigate
-                                        class="font-medium text-ink no-underline hover:text-teal-primary"
+                                        class="font-medium text-base-content no-underline hover:text-primary"
                                     >
                                         {{ $employee->full_name }}
                                     </a>
@@ -140,7 +140,7 @@
                                 <td class="px-5 py-3 text-ink-muted">{{ $employee->jobPosition?->name ?? '-' }}</td>
                                 <td class="px-5 py-3 tabular-nums text-ink-muted">{{ $employee->join_date->format('Y-m-d') }}</td>
                                 <td class="px-5 py-3">
-                                    <span class="text-xs font-semibold {{ $statusClasses }}">
+                                    <span class="badge border-0 px-2.5 py-2.5 text-xs font-semibold {{ $statusClasses }}">
                                         {{ ucfirst((string) $employee->employment_status) }}
                                     </span>
                                 </td>
@@ -149,7 +149,7 @@
                                         <a
                                             href="{{ route('employees.show', $employee) }}"
                                             wire:navigate
-                                            class="inline-flex min-h-9 items-center rounded-md border border-border-subtle px-3 py-1.5 text-xs font-medium text-ink no-underline hover:border-teal-primary hover:text-teal-primary"
+                                            class="btn btn-sm btn-outline min-h-9 border-base-300 bg-base-100 text-base-content no-underline hover:border-primary hover:bg-base-100 hover:text-primary"
                                         >
                                             View
                                         </a>
@@ -157,7 +157,7 @@
                                             <a
                                                 href="{{ route('employees.edit', $employee) }}"
                                                 wire:navigate
-                                                class="inline-flex min-h-9 items-center rounded-md border border-border-subtle px-3 py-1.5 text-xs font-medium text-ink no-underline hover:border-teal-primary hover:text-teal-primary"
+                                                class="btn btn-sm btn-outline min-h-9 border-base-300 bg-base-100 text-base-content no-underline hover:border-primary hover:bg-base-100 hover:text-primary"
                                             >
                                                 Edit
                                             </a>
@@ -171,7 +171,7 @@
             </div>
 
             @if ($employees->hasPages())
-                <div class="border-t border-border-subtle px-5 py-4">
+                <div class="border-t border-base-300 px-5 py-4">
                     {{ $employees->links() }}
                 </div>
             @endif

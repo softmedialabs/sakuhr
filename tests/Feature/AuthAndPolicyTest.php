@@ -357,7 +357,7 @@ class AuthAndPolicyTest extends TestCase
 
         $loginHtml = $this->get('/login')->assertOk()->getContent();
         $this->assertIsString($loginHtml);
-        $this->assertStringContainsString('<html lang="en">', $loginHtml);
+        $this->assertStringContainsString('<html lang="en" data-theme="sakuhr">', $loginHtml);
         $this->assertStringContainsString('<label for="email"', $loginHtml);
         $this->assertStringContainsString('autocomplete="email"', $loginHtml);
         $this->assertStringContainsString('autocomplete="current-password"', $loginHtml);
@@ -365,7 +365,7 @@ class AuthAndPolicyTest extends TestCase
 
         $dashboardHtml = $this->actingAs($admin)->get('/dashboard')->assertOk()->getContent();
         $this->assertIsString($dashboardHtml);
-        $this->assertStringContainsString('<html lang="en">', $dashboardHtml);
+        $this->assertStringContainsString('<html lang="en" data-theme="sakuhr">', $dashboardHtml);
         $this->assertStringContainsString('<main id="main-content"', $dashboardHtml);
         $this->assertStringContainsString('aria-label="Primary navigation"', $dashboardHtml);
         $this->assertStringContainsString('href="#main-content"', $dashboardHtml);

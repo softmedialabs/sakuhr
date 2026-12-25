@@ -7,7 +7,7 @@
         : 'Sign in | '.$appName;
 @endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="sakuhr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,13 +15,13 @@
     <title>{{ $pageTitle }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-canvas text-ink antialiased">
+<body class="min-h-screen bg-base-200 text-base-content antialiased">
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <div class="grid min-h-screen lg:grid-cols-12">
-        <aside class="sakuhr-auth-panel hidden flex-col justify-between p-10 text-sidebar-ink lg:col-span-5 lg:flex xl:p-14" aria-label="About SakuHR">
+        <aside class="sakuhr-auth-panel hidden flex-col justify-between p-10 text-neutral-content lg:col-span-5 lg:flex xl:p-14" aria-label="About SakuHR">
             <div>
-                <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center gap-3 text-lg font-bold tracking-tight text-sidebar-ink no-underline">
+                <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center gap-3 text-lg font-bold tracking-tight text-neutral-content no-underline">
                     @if ($branding->logoUrl())
                         <img
                             src="{{ $branding->logoUrl() }}"
@@ -31,12 +31,10 @@
                             class="h-9 w-9 rounded-xl object-contain"
                         >
                     @else
-                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-primary text-white shadow-sm" aria-hidden="true">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-content" aria-hidden="true">
                             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <rect x="4" y="4" width="16" height="16" rx="4"></rect>
-                                <path d="M8.5 12h7"></path>
-                                <path d="M8.5 15.5h4.5"></path>
-                                <path d="M8.5 8.5h7"></path>
+                                <path d="M8.5 12h7M8.5 15.5h4.5M8.5 8.5h7"></path>
                             </svg>
                         </span>
                     @endif
@@ -44,7 +42,7 @@
                 </a>
 
                 <div class="mt-16 max-w-md">
-                    <h2 class="text-3xl font-bold leading-tight tracking-tight text-sidebar-ink">
+                    <h2 class="text-3xl font-bold leading-tight tracking-tight text-neutral-content">
                         Calm, reliable HR operations for your team.
                     </h2>
                     <p class="mt-4 text-sm leading-relaxed text-sidebar-link">
@@ -90,21 +88,17 @@
         </aside>
 
         <div class="flex min-h-screen flex-col lg:col-span-7">
-            <header class="border-b border-border-subtle bg-surface lg:hidden">
-                <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-                    <a href="{{ route('login') }}" class="inline-flex min-h-11 items-center gap-2.5 text-base font-bold tracking-tight text-ink no-underline">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-primary text-white" aria-hidden="true">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="4" y="4" width="16" height="16" rx="4"></rect>
-                                <path d="M8.5 12h7"></path>
-                                <path d="M8.5 15.5h4.5"></path>
-                                <path d="M8.5 8.5h7"></path>
-                            </svg>
-                        </span>
-                        <span>{{ $appName }}</span>
-                    </a>
-                    <span class="text-xs font-medium text-ink-muted">Self-hosted HRIS</span>
+            <header class="navbar border-b border-base-300 bg-base-100 px-4 sm:px-6 lg:hidden">
+                <div class="flex flex-1 items-center gap-2.5">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-content" aria-hidden="true">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="4" width="16" height="16" rx="4"></rect>
+                            <path d="M8.5 12h7M8.5 15.5h4.5M8.5 8.5h7"></path>
+                        </svg>
+                    </span>
+                    <span class="text-base font-bold tracking-tight text-base-content">{{ $appName }}</span>
                 </div>
+                <span class="text-xs font-medium text-ink-muted">Self-hosted HRIS</span>
             </header>
 
             <main id="main-content" tabindex="-1" class="flex flex-1 items-center justify-center px-4 py-10 sm:px-6 lg:px-12">
@@ -115,7 +109,7 @@
                 @endif
             </main>
 
-            <footer class="border-t border-border-subtle bg-surface px-4 py-4 text-center text-xs text-ink-muted lg:hidden">
+            <footer class="border-t border-base-300 bg-base-100 px-4 py-4 text-center text-xs text-ink-muted lg:hidden">
                 <div>{!! $branding->attributionHtml() !!}</div>
                 <div>{{ $slots->render('app.footer') }}</div>
             </footer>
