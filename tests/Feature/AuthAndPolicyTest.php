@@ -62,7 +62,7 @@ class AuthAndPolicyTest extends TestCase
         $this->get('/dashboard')
             ->assertOk()
             ->assertSee('Powered by', false)
-            ->assertSee('SakuHR');
+            ->assertSee('Softmedia Labs');
     }
 
     public function test_inactive_user_cannot_login(): void
@@ -370,6 +370,7 @@ class AuthAndPolicyTest extends TestCase
         $this->assertStringContainsString('aria-label="Primary navigation"', $dashboardHtml);
         $this->assertStringContainsString('href="#main-content"', $dashboardHtml);
         $this->assertStringContainsString('Powered by', $dashboardHtml);
+        $this->assertStringContainsString('Softmedia Labs', $dashboardHtml);
         $this->assertStringContainsString('SakuHR', $dashboardHtml);
         $this->assertStringContainsString('<h1', $dashboardHtml);
         $this->assertMatchesRegularExpression(
@@ -394,6 +395,7 @@ class AuthAndPolicyTest extends TestCase
         $this->assertIsString($aboutWithHints);
         $this->assertStringContainsString('Enterprise edition', $aboutWithHints);
         $this->assertStringContainsString('Powered by', $aboutWithHints);
+        $this->assertStringContainsString('Softmedia Labs', $aboutWithHints);
         $this->assertStringNotContainsString('—', $aboutWithHints);
 
         config(['sakuhr.hide_enterprise_hints' => true]);

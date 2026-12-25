@@ -175,7 +175,7 @@ External migrations targeting MySQL and PostgreSQL can safely reference these na
 ## Licensing, Trademark & Security
 
 - **License:** SakuHR is licensed under the GNU Affero General Public License v3.0 (`AGPL-3.0-only`). See [`LICENSE`](LICENSE).
-- **Trademark & Attribution:** See [`TRADEMARK.md`](TRADEMARK.md). Deployments must preserve the `Powered by SakuHR` attribution notice.
+- **Trademark & Attribution:** See [`TRADEMARK.md`](TRADEMARK.md). Deployments must preserve the `Powered by Softmedia Labs` attribution notice.
 - **Contributions:** External contributions are governed by [`CLA.md`](CLA.md).
 - **Security:** Report vulnerabilities privately following [`SECURITY.md`](SECURITY.md).
 

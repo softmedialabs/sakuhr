@@ -326,7 +326,7 @@
         <table class="footer-table">
             <tr>
                 <td>Generated at {{ $formattedGeneratedAt }} ({{ $timezone }})</td>
-                <td style="text-align: right;">Powered by SakuHR</td>
+                <td style="text-align: right;">Powered by Softmedia Labs</td>
             </tr>
         </table>
     </div>

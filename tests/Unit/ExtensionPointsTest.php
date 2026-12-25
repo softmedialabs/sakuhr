@@ -177,7 +177,7 @@ class ExtensionPointsTest extends TestCase
         $branding = $this->app->make(BrandingResolverContract::class);
 
         $this->assertSame('SakuHR', $branding->appName());
-        $this->assertStringContainsString('Powered by SakuHR', strip_tags($branding->attributionHtml()));
+        $this->assertStringContainsString('Powered by Softmedia Labs', strip_tags($branding->attributionHtml()));
         $this->assertNull($branding->logoUrl());
     }
 

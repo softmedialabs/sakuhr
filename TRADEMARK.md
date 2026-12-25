@@ -10,7 +10,7 @@ The **GNU Affero General Public License v3.0 (AGPLv3)** in [`LICENSE`](LICENSE) 
 ## Permitted Uses
 
 - Referring factually to **SakuHR** to describe compatibility, integrations, or the upstream origin of a fork (for example, "Based on SakuHR").
-- Preserving the required AGPLv3 attribution notice (`Powered by SakuHR`) in unmodified or modified deployments of SakuHR.
+- Preserving the required AGPLv3 attribution notice (`Powered by Softmedia Labs`) in unmodified or modified deployments of SakuHR.
 
 ## Restricted Uses
 

@@ -13,7 +13,7 @@ class DefaultBrandingResolver implements BrandingResolverContract
 
     public function attributionHtml(): string
     {
-        return 'Powered by <a href="https://github.com/softmedialabs/sakuhr" target="_blank" rel="noopener noreferrer">SakuHR</a>';
+        return 'Powered by <a href="https://github.com/softmedialabs" target="_blank" rel="noopener noreferrer">Softmedia Labs</a>';
     }
 
     public function logoUrl(): ?string
