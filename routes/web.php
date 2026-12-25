@@ -4,12 +4,18 @@ use App\Http\Controllers\AttendanceExportController;
 use App\Http\Controllers\AttendancePhotoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EmployeeDocumentController;
+use App\Http\Controllers\LeaveAttachmentController;
 use App\Livewire\Attendance\AttendanceIndex;
 use App\Livewire\Attendance\ClockInOut;
 use App\Livewire\Dashboard;
 use App\Livewire\Employees\EmployeeDetail;
 use App\Livewire\Employees\EmployeeForm;
 use App\Livewire\Employees\EmployeeIndex;
+use App\Livewire\Leave\LeaveApprovalQueue;
+use App\Livewire\Leave\LeaveBalanceManager;
+use App\Livewire\Leave\LeaveRequestForm;
+use App\Livewire\Leave\LeaveRequestIndex;
+use App\Livewire\Leave\LeaveTypeManager;
 use App\Livewire\Organization\DepartmentManager;
 use App\Livewire\Organization\JobPositionManager;
 use App\Livewire\Settings\CompanySettingsForm;
@@ -67,4 +73,17 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/attendances/{attendance}/photo/{type}', [AttendancePhotoController::class, 'show'])
         ->whereIn('type', ['in', 'out'])
         ->name('attendance.photo');
+
+    Route::get('/leave', SakuHr::resolveLivewire('leave.index', LeaveRequestIndex::class))
+        ->name('leave.index');
+    Route::get('/leave/request', SakuHr::resolveLivewire('leave.create', LeaveRequestForm::class))
+        ->name('leave.create');
+    Route::get('/leave/approvals', SakuHr::resolveLivewire('leave.approvals', LeaveApprovalQueue::class))
+        ->name('leave.approvals');
+    Route::get('/leave/types', SakuHr::resolveLivewire('leave.types', LeaveTypeManager::class))
+        ->name('leave.types');
+    Route::get('/leave/balances', SakuHr::resolveLivewire('leave.balances', LeaveBalanceManager::class))
+        ->name('leave.balances');
+    Route::get('/leave-requests/{leaveRequest}/attachment', [LeaveAttachmentController::class, 'download'])
+        ->name('leave.attachment');
 });

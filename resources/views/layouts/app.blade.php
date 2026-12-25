@@ -152,6 +152,16 @@
                                                 <rect x="3" y="5" width="18" height="16" rx="2"></rect>
                                                 <path d="M3 10h18M8 3v4M16 3v4"></path>
                                             </svg>
+                                        @elseif ($icon === 'leave')
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                                <path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"></path>
+                                            </svg>
+                                        @elseif ($icon === 'approvals')
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                <circle cx="12" cy="12" r="9"></circle>
+                                                <path d="M8.5 12.5l2.5 2.5 4.5-5"></path>
+                                            </svg>
                                         @else
                                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                                 <circle cx="12" cy="12" r="9"></circle>

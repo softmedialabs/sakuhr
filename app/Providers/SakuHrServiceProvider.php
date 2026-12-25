@@ -17,6 +17,7 @@ use App\Models\EmployeeDocument;
 use App\Models\LeaveRequest;
 use App\Models\PayrollPeriod;
 use App\Models\Payslip;
+use App\Models\User;
 use App\Policies\AttendancePolicy;
 use App\Policies\CompanySettingsPolicy;
 use App\Policies\EmployeeDocumentPolicy;
@@ -69,6 +70,10 @@ class SakuHrServiceProvider extends ServiceProvider
         Gate::policy(Payslip::class, PayrollPolicy::class);
         Gate::policy(CompanySetting::class, CompanySettingsPolicy::class);
 
+        Gate::define('reviewLeaveApprovals', function (User $user): bool {
+            return $user->is_active && ($user->isAdmin() || $user->isManager());
+        });
+
         $navigation = $this->app->make(NavigationRegistry::class);
 
         $navigation->register('primary', [
@@ -109,6 +114,27 @@ class SakuHrServiceProvider extends ServiceProvider
             'order' => 20,
             'ability' => 'viewAny',
             'ability_target' => Employee::class,
+        ]);
+
+        $navigation->register('primary', [
+            'key' => 'leave-requests',
+            'label' => 'Leave Requests',
+            'route' => 'leave.index',
+            'active' => 'leave.index',
+            'icon' => 'leave',
+            'order' => 22,
+            'ability' => 'viewAny',
+            'ability_target' => LeaveRequest::class,
+        ]);
+
+        $navigation->register('primary', [
+            'key' => 'leave-approvals',
+            'label' => 'Leave Approvals',
+            'route' => 'leave.approvals',
+            'active' => 'leave.approvals',
+            'icon' => 'approvals',
+            'order' => 24,
+            'ability' => 'reviewLeaveApprovals',
         ]);
 
         $navigation->register('organization', [
@@ -157,6 +183,26 @@ class SakuHrServiceProvider extends ServiceProvider
             'route' => 'settings.holidays',
             'icon' => 'calendar',
             'order' => 70,
+            'ability' => 'manageSettings',
+            'ability_target' => CompanySetting::class,
+        ]);
+
+        $navigation->register('settings', [
+            'key' => 'leave-types',
+            'label' => 'Leave Types',
+            'route' => 'leave.types',
+            'icon' => 'leave',
+            'order' => 75,
+            'ability' => 'manageSettings',
+            'ability_target' => CompanySetting::class,
+        ]);
+
+        $navigation->register('settings', [
+            'key' => 'leave-balances',
+            'label' => 'Leave Balances',
+            'route' => 'leave.balances',
+            'icon' => 'calendar',
+            'order' => 80,
             'ability' => 'manageSettings',
             'ability_target' => CompanySetting::class,
         ]);
