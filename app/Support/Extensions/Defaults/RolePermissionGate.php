@@ -4,6 +4,7 @@ namespace App\Support\Extensions\Defaults;
 
 use App\Contracts\PermissionGateContract;
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 
 class RolePermissionGate implements PermissionGateContract
 {
@@ -14,7 +15,6 @@ class RolePermissionGate implements PermissionGateContract
 
     public function allows(User $user, string $ability, mixed $target = null): bool
     {
-        // Conservative default until policy wiring lands in the auth task.
-        return false;
+        return Gate::forUser($user)->allows($ability, $target ?? []);
     }
 }

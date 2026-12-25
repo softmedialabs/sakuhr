@@ -11,6 +11,8 @@ class ExtensionSlots
 
     /**
      * Register a renderer callback for a named view extension slot.
+     *
+     * Renderers are responsible for escaping any untrusted values from $context.
      */
     public function register(string $slot, callable $renderer, int $priority = 10): void
     {

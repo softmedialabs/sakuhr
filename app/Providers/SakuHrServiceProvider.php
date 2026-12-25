@@ -10,6 +10,19 @@ use App\Contracts\PayrollCalculatorContract;
 use App\Contracts\PayrollExporterContract;
 use App\Contracts\PermissionGateContract;
 use App\Contracts\VisibilityScopeContract;
+use App\Models\Attendance;
+use App\Models\CompanySetting;
+use App\Models\Employee;
+use App\Models\EmployeeDocument;
+use App\Models\LeaveRequest;
+use App\Models\PayrollPeriod;
+use App\Models\Payslip;
+use App\Policies\AttendancePolicy;
+use App\Policies\CompanySettingsPolicy;
+use App\Policies\EmployeeDocumentPolicy;
+use App\Policies\EmployeePolicy;
+use App\Policies\LeaveRequestPolicy;
+use App\Policies\PayrollPolicy;
 use App\Support\Extensions\Defaults\BasicPayrollExporter;
 use App\Support\Extensions\Defaults\DefaultBrandingResolver;
 use App\Support\Extensions\Defaults\DefaultVisibilityScope;
@@ -20,6 +33,7 @@ use App\Support\Extensions\Defaults\SingleLevelApprovalResolver;
 use App\Support\Extensions\Defaults\SingleScheduleResolver;
 use App\Support\Extensions\ExtensionSlots;
 use App\Support\Extensions\NavigationRegistry;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class SakuHrServiceProvider extends ServiceProvider
@@ -40,5 +54,37 @@ class SakuHrServiceProvider extends ServiceProvider
         $this->app->bind(PayrollExporterContract::class, BasicPayrollExporter::class);
         $this->app->bind(PermissionGateContract::class, RolePermissionGate::class);
         $this->app->bind(AttendanceScheduleResolverContract::class, SingleScheduleResolver::class);
+    }
+
+    /**
+     * Register authorization policies and live navigation entries.
+     */
+    public function boot(): void
+    {
+        Gate::policy(Employee::class, EmployeePolicy::class);
+        Gate::policy(EmployeeDocument::class, EmployeeDocumentPolicy::class);
+        Gate::policy(Attendance::class, AttendancePolicy::class);
+        Gate::policy(LeaveRequest::class, LeaveRequestPolicy::class);
+        Gate::policy(PayrollPeriod::class, PayrollPolicy::class);
+        Gate::policy(Payslip::class, PayrollPolicy::class);
+        Gate::policy(CompanySetting::class, CompanySettingsPolicy::class);
+
+        $navigation = $this->app->make(NavigationRegistry::class);
+
+        $navigation->register('primary', [
+            'key' => 'dashboard',
+            'label' => 'Dashboard',
+            'route' => 'dashboard',
+            'icon' => 'dashboard',
+            'order' => 10,
+        ]);
+
+        $navigation->register('system', [
+            'key' => 'about',
+            'label' => 'About',
+            'route' => 'about',
+            'icon' => 'info',
+            'order' => 100,
+        ]);
     }
 }

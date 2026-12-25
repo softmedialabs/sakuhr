@@ -71,4 +71,51 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Employee::class);
     }
+
+    /**
+     * Determine whether the user holds the HR admin role.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    /**
+     * Determine whether the user holds the manager role.
+     */
+    public function isManager(): bool
+    {
+        return $this->role === 'manager';
+    }
+
+    /**
+     * Determine whether the user holds the employee role.
+     */
+    public function isEmployee(): bool
+    {
+        return $this->role === 'employee';
+    }
+
+    /**
+     * Determine whether this manager oversees the given employee directly or via department ownership.
+     */
+    public function managesEmployee(Employee $employee): bool
+    {
+        if (! $this->isManager() || $this->employee_id === null) {
+            return false;
+        }
+
+        if ($employee->manager_id === $this->employee_id) {
+            return true;
+        }
+
+        if ($employee->relationLoaded('department')) {
+            return $employee->department?->manager_id === $this->employee_id;
+        }
+
+        return Department::query()
+            ->whereKey($employee->department_id)
+            ->where('manager_id', $this->employee_id)
+            ->exists();
+    }
 }
