@@ -22,12 +22,18 @@ class ApiTokens extends Component
 
     public string $errorMessage = '';
 
+    /**
+     * Authorize access to the personal API tokens screen.
+     */
     public function mount(): void
     {
         $user = Auth::user();
         abort_unless($user instanceof User && $user->is_active, 403);
     }
 
+    /**
+     * Create a new Sanctum personal access token for the current user.
+     */
     public function createToken(): void
     {
         $this->plainTextToken = null;
@@ -37,22 +43,30 @@ class ApiTokens extends Component
         $user = Auth::user();
         abort_unless($user instanceof User && $user->is_active, 403);
 
+        $this->name = trim($this->name);
+
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:80'],
         ]);
 
-        $newToken = $user->createToken(trim($validated['name']));
+        $newToken = $user->createToken($validated['name']);
         $this->plainTextToken = $newToken->plainTextToken;
         $this->name = '';
         $this->statusMessage = 'Token created. Copy it now because it will not be shown again.';
     }
 
+    /**
+     * Clear the one-time plaintext token value from component state.
+     */
     public function dismissToken(): void
     {
         $this->plainTextToken = null;
         $this->statusMessage = '';
     }
 
+    /**
+     * Revoke a personal access token owned by the current user.
+     */
     public function revoke(int $tokenId): void
     {
         $this->plainTextToken = null;
@@ -73,6 +87,9 @@ class ApiTokens extends Component
         $this->statusMessage = 'Token revoked.';
     }
 
+    /**
+     * Render the user's personal API tokens list and creation form.
+     */
     public function render(): View
     {
         /** @var User $user */

@@ -466,6 +466,20 @@ class ApiV1Test extends TestCase
         $this->assertDatabaseMissing('personal_access_tokens', ['id' => $ownTokenId]);
     }
 
+    public function test_api_tokens_rejects_whitespace_only_name(): void
+    {
+        $user = User::factory()->create(['role' => 'employee', 'is_active' => true]);
+
+        Livewire::actingAs($user)
+            ->test(ApiTokens::class)
+            ->set('name', '   ')
+            ->call('createToken')
+            ->assertHasErrors(['name'])
+            ->assertSet('plainTextToken', null);
+
+        $this->assertSame(0, $user->tokens()->count());
+    }
+
     public function test_inactive_user_cannot_access_api_tokens_page(): void
     {
         $inactive = User::factory()->create(['role' => 'employee', 'is_active' => false]);

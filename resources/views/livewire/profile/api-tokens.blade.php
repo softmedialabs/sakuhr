@@ -19,29 +19,97 @@
                 <button
                     type="button"
                     wire:click="dismissToken"
-                    class="inline-flex min-h-9 items-center rounded-md bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:text-teal-primary"
+                    class="inline-flex min-h-11 items-center rounded-md bg-surface px-3 py-2 text-xs font-medium text-ink hover:text-teal-primary"
                 >
                     Dismiss
                 </button>
             </div>
 
-            <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-                <label for="created-token-value" class="sr-only">Created API token</label>
-                <input
-                    id="created-token-value"
-                    type="text"
-                    readonly
-                    value="{{ $plainTextToken }}"
-                    class="min-h-11 flex-1 rounded-md bg-surface px-3 py-2 font-mono text-xs text-ink focus:outline-none focus:ring-2 focus:ring-teal-primary"
-                >
-                <button
-                    type="button"
-                    data-copy-token-target="created-token-value"
-                    onclick="(function(btn){var input=document.getElementById(btn.dataset.copyTokenTarget);if(!input){return;}input.select();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(input.value).then(function(){btn.textContent='Copied';}).catch(function(){document.execCommand('copy');btn.textContent='Copied';});}else{document.execCommand('copy');btn.textContent='Copied';}})(this)"
-                    class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md bg-teal-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-hover"
-                >
-                    Copy token
-                </button>
+            <div
+                class="mt-4"
+                x-data="{
+                    copied: false,
+                    copyFailed: false,
+                    resetTimer: null,
+                    markCopied() {
+                        this.copied = true;
+                        this.copyFailed = false;
+                        clearTimeout(this.resetTimer);
+                        this.resetTimer = setTimeout(() => {
+                            this.copied = false;
+                        }, 2000);
+                    },
+                    markFailed() {
+                        this.copied = false;
+                        this.copyFailed = true;
+                        clearTimeout(this.resetTimer);
+                        this.resetTimer = setTimeout(() => {
+                            this.copyFailed = false;
+                        }, 3000);
+                    },
+                    copyToken() {
+                        const input = this.$refs.tokenInput;
+                        if (!input) {
+                            return;
+                        }
+
+                        input.select();
+                        input.setSelectionRange(0, input.value.length);
+
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(input.value)
+                                .then(() => this.markCopied())
+                                .catch(() => {
+                                    try {
+                                        if (document.execCommand('copy')) {
+                                            this.markCopied();
+                                        } else {
+                                            this.markFailed();
+                                        }
+                                    } catch (e) {
+                                        this.markFailed();
+                                    }
+                                });
+
+                            return;
+                        }
+
+                        try {
+                            if (document.execCommand('copy')) {
+                                this.markCopied();
+                            } else {
+                                this.markFailed();
+                            }
+                        } catch (e) {
+                            this.markFailed();
+                        }
+                    }
+                }"
+            >
+                <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <label for="created-token-value" class="sr-only">Created API token</label>
+                    <input
+                        id="created-token-value"
+                        x-ref="tokenInput"
+                        type="text"
+                        readonly
+                        value="{{ $plainTextToken }}"
+                        class="min-h-11 flex-1 rounded-md bg-surface px-3 py-2 font-mono text-xs text-ink focus:outline-none focus:ring-2 focus:ring-teal-primary"
+                    >
+                    <button
+                        type="button"
+                        x-on:click="copyToken()"
+                        x-text="copied ? 'Copied' : 'Copy token'"
+                        class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md bg-teal-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-hover"
+                    >
+                        Copy token
+                    </button>
+                </div>
+
+                <p class="mt-2 min-h-4 text-xs font-medium text-teal-hover" aria-live="polite">
+                    <span x-show="copied" x-cloak>Token copied to clipboard.</span>
+                    <span x-show="copyFailed" x-cloak class="text-status-absent">Could not copy automatically. Select the token and copy it manually.</span>
+                </p>
             </div>
         </section>
     @elseif ($statusMessage !== '')
@@ -132,7 +200,7 @@
                                         wire:click="revoke({{ $token->id }})"
                                         wire:confirm="Revoke this API token? Integrations using it will lose access immediately."
                                         wire:loading.attr="disabled"
-                                        class="inline-flex min-h-9 items-center rounded-md border border-border-subtle px-3 py-1.5 text-xs font-medium text-status-absent hover:border-status-absent disabled:opacity-60"
+                                        class="inline-flex min-h-11 items-center rounded-md border border-border-subtle px-3 py-2 text-xs font-medium text-status-absent hover:border-status-absent disabled:opacity-60"
                                     >
                                         Revoke
                                     </button>
