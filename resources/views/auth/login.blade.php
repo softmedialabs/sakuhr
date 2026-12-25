@@ -19,17 +19,12 @@
                         alt="{{ $appName }}"
                         width="40"
                         height="40"
-                        class="h-10 w-10 rounded-full object-contain"
+                        class="h-10 w-10 rounded-xl object-contain"
                     >
+                    <span>{{ $appName }}</span>
                 @else
-                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-content" aria-hidden="true">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="4" y="4" width="16" height="16" rx="4"></rect>
-                            <path d="M8.5 12h7M8.5 15.5h4.5M8.5 8.5h7"></path>
-                        </svg>
-                    </span>
+                    @include('partials.brand-logo', ['size' => 'h-10 w-10', 'withText' => true, 'textClass' => 'text-xl font-bold tracking-tight text-base-content'])
                 @endif
-                <span>{{ $appName }}</span>
             </a>
 
             <h1 class="mt-5 text-[1.75rem] font-bold tracking-[-0.02em] text-base-content">Welcome Back</h1>

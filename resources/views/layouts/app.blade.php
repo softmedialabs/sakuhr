@@ -53,6 +53,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $pageTitle }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
@@ -107,15 +108,12 @@
                     href="{{ route('dashboard') }}"
                     wire:navigate
                     aria-label="{{ $appName }} Home"
-                    class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-content shadow-xs hover:bg-secondary"
+                    class="flex h-11 w-11 items-center justify-center rounded-xl transition-transform hover:scale-105"
                 >
                     @if ($branding->logoUrl())
-                        <img src="{{ $branding->logoUrl() }}" alt="{{ $appName }}" width="28" height="28" class="h-7 w-7 rounded object-contain">
+                        <img src="{{ $branding->logoUrl() }}" alt="{{ $appName }}" width="40" height="40" class="h-10 w-10 rounded-xl object-contain">
                     @else
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="4" y="4" width="16" height="16" rx="4"></rect>
-                            <path d="M8.5 12h7M8.5 15.5h4.5M8.5 8.5h7"></path>
-                        </svg>
+                        @include('partials.brand-logo', ['size' => 'h-10 w-10'])
                     @endif
                 </a>
 
@@ -288,7 +286,23 @@
                         </svg>
                     </button>
 
-                    <span class="truncate text-sm font-bold text-base-content lg:hidden">{{ $appName }}</span>
+                    <a href="{{ route('dashboard') }}" wire:navigate class="inline-flex items-center gap-2 no-underline lg:hidden">
+                        @if ($branding->logoUrl())
+                            <img src="{{ $branding->logoUrl() }}" alt="{{ $appName }}" width="32" height="32" class="h-8 w-8 rounded-lg object-contain">
+                            <span class="truncate text-sm font-bold text-base-content">{{ $appName }}</span>
+                        @else
+                            @include('partials.brand-logo', ['size' => 'h-8 w-8', 'withText' => true, 'textClass' => 'text-base font-bold tracking-tight text-base-content'])
+                        @endif
+                    </a>
+
+                    <a href="{{ route('dashboard') }}" wire:navigate class="mr-2 hidden items-center gap-2.5 border-r border-base-300 pr-4 no-underline lg:inline-flex">
+                        @if ($branding->logoUrl())
+                            <img src="{{ $branding->logoUrl() }}" alt="{{ $appName }}" width="32" height="32" class="h-8 w-8 rounded-lg object-contain">
+                            <span class="text-base font-bold tracking-tight text-base-content">{{ $appName }}</span>
+                        @else
+                            @include('partials.brand-logo', ['size' => 'h-8 w-8', 'withText' => true, 'textClass' => 'text-base font-bold tracking-tight text-base-content'])
+                        @endif
+                    </a>
 
                     <nav aria-label="Quick module shortcuts" class="hidden items-center gap-1 lg:flex">
                         @foreach ($topQuickItems as $item)
@@ -470,13 +484,12 @@
         <div class="flex h-full flex-col">
             <div class="flex h-16 items-center justify-between border-b border-base-300 px-4">
                 <span class="inline-flex items-center gap-2.5 text-base font-bold text-base-content">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-content" aria-hidden="true">
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="4" y="4" width="16" height="16" rx="4"></rect>
-                            <path d="M8.5 12h7M8.5 15.5h4.5M8.5 8.5h7"></path>
-                        </svg>
-                    </span>
-                    <span>{{ $appName }}</span>
+                    @if ($branding->logoUrl())
+                        <img src="{{ $branding->logoUrl() }}" alt="{{ $appName }}" width="32" height="32" class="h-8 w-8 rounded-lg object-contain">
+                        <span>{{ $appName }}</span>
+                    @else
+                        @include('partials.brand-logo', ['size' => 'h-8 w-8', 'withText' => true, 'textClass' => 'text-base font-bold tracking-tight text-base-content'])
+                    @endif
                 </span>
                 <button
                     type="button"
