@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Models\WorkSchedule;
 use App\Support\LeaveDayCalculator;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
@@ -54,9 +55,9 @@ class LeaveService
         }
 
         $schedule = $this->activeWorkSchedule();
-        $holidays = $this->holidayDatesBetween($validated['start_date'], $validated['end_date']);
         $start = CarbonImmutable::parse($validated['start_date']);
         $end = CarbonImmutable::parse($validated['end_date']);
+        $holidays = $this->holidayDatesBetween($start, $end);
         $daysByYear = LeaveDayCalculator::splitByYear($start, $end, $schedule, $holidays);
         $totalDays = array_sum($daysByYear);
 
@@ -78,6 +79,12 @@ class LeaveService
                 $totalDays,
                 $attachmentPath,
             ): LeaveRequest {
+                // Lock the parent row so concurrent submits serialize when zero leave rows match.
+                Employee::query()
+                    ->whereKey($employee->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
                 $this->guardNoOverlap($employee->id, $validated['start_date'], $validated['end_date']);
 
                 $targetYears = array_keys($daysByYear);
@@ -87,21 +94,15 @@ class LeaveService
                     $employee->id,
                     $leaveType->id,
                     $schedule,
-                    $targetYears
+                    $targetYears,
+                    true
                 );
 
-                $balances = $this->lockBalancesByYear($employee->id, $leaveType->id, $targetYears);
+                $balances = $this->lockBalancesForYears($employee->id, $leaveType->id, $targetYears);
 
                 foreach ($targetYears as $year) {
                     $daysNeeded = $daysByYear[$year];
-                    $balance = $balances->get($year);
-
-                    if (! $balance instanceof LeaveBalance) {
-                        throw ValidationException::withMessages([
-                            'leave_type_id' => "No leave balance is configured for year {$year}.",
-                        ]);
-                    }
-
+                    $balance = $balances[$year];
                     $available = (int) $balance->quota - (int) $balance->used - ($pendingByYear[$year] ?? 0);
 
                     if ($available < $daysNeeded) {
@@ -142,38 +143,17 @@ class LeaveService
     public function approve(LeaveRequest $request, User $approver): LeaveRequest
     {
         $approved = DB::transaction(function () use ($request, $approver): LeaveRequest {
-            /** @var LeaveRequest $locked */
-            $locked = LeaveRequest::query()
-                ->whereKey($request->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if ($locked->status !== 'pending') {
-                throw ValidationException::withMessages([
-                    'status' => 'Only pending leave requests can be approved.',
-                ]);
-            }
-
-            if (Gate::forUser($approver)->denies('approve', $locked)) {
-                throw new AuthorizationException('You are not authorized to approve this leave request.');
-            }
+            $locked = $this->lockPendingForApproval($request, $approver);
 
             $daysByYear = $this->calculateDaysByYear($locked);
             $targetYears = array_keys($daysByYear);
             sort($targetYears);
 
-            $balances = $this->lockBalancesByYear($locked->employee_id, $locked->leave_type_id, $targetYears);
+            $balances = $this->lockBalancesForYears($locked->employee_id, $locked->leave_type_id, $targetYears);
 
             foreach ($targetYears as $year) {
                 $daysNeeded = $daysByYear[$year];
-                $balance = $balances->get($year);
-
-                if (! $balance instanceof LeaveBalance) {
-                    throw ValidationException::withMessages([
-                        'leave_type_id' => "No leave balance is configured for year {$year}.",
-                    ]);
-                }
-
+                $balance = $balances[$year];
                 $remaining = (int) $balance->quota - (int) $balance->used;
 
                 if ($remaining < $daysNeeded) {
@@ -184,13 +164,14 @@ class LeaveService
             }
 
             foreach ($targetYears as $year) {
-                /** @var LeaveBalance $balance */
-                $balance = $balances->get($year);
+                $balance = $balances[$year];
                 $balance->used = max(0, (int) $balance->used + $daysByYear[$year]);
                 $balance->save();
             }
 
+            // Persist recalculated total_days so requests stay consistent with deducted days; per-year snapshotting would need a schema migration.
             $locked->update([
+                'total_days' => array_sum($daysByYear),
                 'status' => 'approved',
                 'approver_id' => $approver->id,
                 'decided_at' => now()->setTimezone($this->storageTimezone()),
@@ -228,21 +209,7 @@ class LeaveService
         }
 
         $rejected = DB::transaction(function () use ($request, $approver, $trimmedReason): LeaveRequest {
-            /** @var LeaveRequest $locked */
-            $locked = LeaveRequest::query()
-                ->whereKey($request->id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            if ($locked->status !== 'pending') {
-                throw ValidationException::withMessages([
-                    'status' => 'Only pending leave requests can be rejected.',
-                ]);
-            }
-
-            if (Gate::forUser($approver)->denies('approve', $locked)) {
-                throw new AuthorizationException('You are not authorized to reject this leave request.');
-            }
+            $locked = $this->lockPendingForApproval($request, $approver);
 
             $locked->update([
                 'status' => 'rejected',
@@ -356,9 +323,7 @@ class LeaveService
                 return;
             }
 
-            $extension = strtolower($attachment->extension() ?: '');
-
-            if (! in_array($extension, self::ALLOWED_ATTACHMENT_EXTENSIONS, true)) {
+            if ($this->resolveAttachmentExtension($attachment) === null) {
                 $validator->errors()->add('attachment', 'The attachment must be a valid PDF, JPG, JPEG, or PNG file.');
             }
         });
@@ -395,16 +360,43 @@ class LeaveService
     }
 
     /**
+     * Lock a pending leave request and verify the user is authorized to decide it.
+     *
+     * @throws AuthorizationException
+     * @throws ValidationException
+     */
+    protected function lockPendingForApproval(LeaveRequest $request, User $approver): LeaveRequest
+    {
+        /** @var LeaveRequest $locked */
+        $locked = LeaveRequest::query()
+            ->whereKey($request->id)
+            ->lockForUpdate()
+            ->firstOrFail();
+
+        if ($locked->status !== 'pending') {
+            throw ValidationException::withMessages([
+                'status' => 'Only pending leave requests can be decided.',
+            ]);
+        }
+
+        if (Gate::forUser($approver)->denies('approve', $locked)) {
+            throw new AuthorizationException('You are not authorized to decide this leave request.');
+        }
+
+        return $locked;
+    }
+
+    /**
      * Return normalized Y-m-d holiday date strings within an inclusive range.
      *
      * @return list<string>
      */
-    protected function holidayDatesBetween(string $startDate, string $endDate): array
+    public function holidayDatesBetween(CarbonInterface $start, CarbonInterface $end): array
     {
         return array_values(
             Holiday::query()
-                ->whereDate('date', '>=', $startDate)
-                ->whereDate('date', '<=', $endDate)
+                ->whereDate('date', '>=', $start->toDateString())
+                ->whereDate('date', '<=', $end->toDateString())
                 ->get(['date'])
                 ->map(fn (Holiday $holiday): string => Carbon::parse($holiday->date)->format('Y-m-d'))
                 ->all()
@@ -421,16 +413,11 @@ class LeaveService
     protected function calculateDaysByYear(LeaveRequest $request): array
     {
         $schedule = $this->activeWorkSchedule();
-        $startDate = Carbon::parse($request->start_date)->format('Y-m-d');
-        $endDate = Carbon::parse($request->end_date)->format('Y-m-d');
-        $holidays = $this->holidayDatesBetween($startDate, $endDate);
+        $start = CarbonImmutable::parse(Carbon::parse($request->start_date)->format('Y-m-d'));
+        $end = CarbonImmutable::parse(Carbon::parse($request->end_date)->format('Y-m-d'));
+        $holidays = $this->holidayDatesBetween($start, $end);
 
-        return LeaveDayCalculator::splitByYear(
-            CarbonImmutable::parse($startDate),
-            CarbonImmutable::parse($endDate),
-            $schedule,
-            $holidays,
-        );
+        return LeaveDayCalculator::splitByYear($start, $end, $schedule, $holidays);
     }
 
     /**
@@ -466,6 +453,7 @@ class LeaveService
         int $leaveTypeId,
         WorkSchedule $schedule,
         array $targetYears,
+        bool $lockForUpdate = false,
     ): array {
         if ($targetYears === []) {
             return [];
@@ -474,14 +462,18 @@ class LeaveService
         $minYear = min($targetYears);
         $maxYear = max($targetYears);
 
-        $pendingRequests = LeaveRequest::query()
+        $query = LeaveRequest::query()
             ->where('employee_id', $employeeId)
             ->where('leave_type_id', $leaveTypeId)
             ->where('status', 'pending')
             ->whereDate('start_date', '<=', $maxYear.'-12-31')
-            ->whereDate('end_date', '>=', $minYear.'-01-01')
-            ->lockForUpdate()
-            ->get(['id', 'start_date', 'end_date']);
+            ->whereDate('end_date', '>=', $minYear.'-01-01');
+
+        if ($lockForUpdate) {
+            $query->lockForUpdate();
+        }
+
+        $pendingRequests = $query->get(['id', 'start_date', 'end_date']);
 
         if ($pendingRequests->isEmpty()) {
             return [];
@@ -495,7 +487,7 @@ class LeaveService
             ->max();
 
         $holidays = is_string($earliest) && is_string($latest)
-            ? $this->holidayDatesBetween($earliest, $latest)
+            ? $this->holidayDatesBetween(CarbonImmutable::parse($earliest), CarbonImmutable::parse($latest))
             : [];
 
         $targetLookup = array_fill_keys($targetYears, true);
@@ -517,6 +509,38 @@ class LeaveService
         }
 
         return $pending;
+    }
+
+    /**
+     * Lock leave balances in ascending year order and fail if any required year row is missing.
+     *
+     * @param  list<int>  $years
+     * @return array<int, LeaveBalance>
+     *
+     * @throws ValidationException
+     */
+    protected function lockBalancesForYears(int $employeeId, int $leaveTypeId, array $years): array
+    {
+        sort($years);
+
+        $locked = $this->lockBalancesByYear($employeeId, $leaveTypeId, $years);
+        $balances = [];
+
+        foreach ($years as $year) {
+            $balance = $locked->get($year);
+
+            if (! $balance instanceof LeaveBalance) {
+                throw ValidationException::withMessages([
+                    'leave_type_id' => "No leave balance is configured for year {$year}.",
+                ]);
+            }
+
+            $balances[$year] = $balance;
+        }
+
+        ksort($balances);
+
+        return $balances;
     }
 
     /**
@@ -543,6 +567,18 @@ class LeaveService
     }
 
     /**
+     * Resolve a MIME-derived attachment extension when it belongs to the allowlist.
+     */
+    protected function resolveAttachmentExtension(UploadedFile $attachment): ?string
+    {
+        $extension = strtolower($attachment->extension() ?: '');
+
+        return in_array($extension, self::ALLOWED_ATTACHMENT_EXTENSIONS, true)
+            ? $extension
+            : null;
+    }
+
+    /**
      * Persist an uploaded leave attachment on the default private disk using a UUID filename.
      *
      * @throws ValidationException
@@ -553,9 +589,9 @@ class LeaveService
             return null;
         }
 
-        $extension = strtolower($attachment->extension() ?: '');
+        $extension = $this->resolveAttachmentExtension($attachment);
 
-        if (! in_array($extension, self::ALLOWED_ATTACHMENT_EXTENSIONS, true)) {
+        if ($extension === null) {
             throw ValidationException::withMessages([
                 'attachment' => 'The attachment must be a valid PDF, JPG, JPEG, or PNG file.',
             ]);

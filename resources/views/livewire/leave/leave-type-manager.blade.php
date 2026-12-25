@@ -141,7 +141,7 @@
                     </thead>
                     <tbody class="divide-y divide-border-subtle">
                         @foreach ($leaveTypes as $leaveType)
-                            <tr>
+                            <tr wire:key="leave-type-{{ $leaveType->id }}">
                                 <td class="px-5 py-3 font-medium text-ink">{{ $leaveType->name }}</td>
                                 <td class="px-5 py-3 tabular-nums text-ink-muted">{{ $leaveType->code }}</td>
                                 <td class="px-5 py-3 tabular-nums text-ink">{{ (int) $leaveType->annual_quota }} day(s)</td>
@@ -160,7 +160,7 @@
                                         >
                                             Edit
                                         </button>
-                                        @if ($leaveType->leave_requests_count === 0)
+                                        @if ($leaveType->leave_requests_count === 0 && $leaveType->leave_balances_count === 0)
                                             <button
                                                 type="button"
                                                 wire:click="delete({{ $leaveType->id }})"

@@ -123,8 +123,8 @@ class LeaveTypeManager extends Component
 
         $leaveType = LeaveType::query()->findOrFail($leaveTypeId);
 
-        if ($leaveType->leaveRequests()->exists()) {
-            $this->errorMessage = 'Cannot delete a leave type that already has leave requests.';
+        if ($leaveType->leaveRequests()->exists() || $leaveType->leaveBalances()->exists()) {
+            $this->errorMessage = 'Cannot delete a leave type that has existing leave requests or balances.';
 
             return;
         }
@@ -143,7 +143,7 @@ class LeaveTypeManager extends Component
         Gate::authorize('manageSettings', CompanySetting::class);
 
         $leaveTypes = LeaveType::query()
-            ->withCount('leaveRequests')
+            ->withCount(['leaveRequests', 'leaveBalances'])
             ->orderBy('name')
             ->get();
 

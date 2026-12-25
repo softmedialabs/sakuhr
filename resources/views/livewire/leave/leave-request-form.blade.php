@@ -39,7 +39,7 @@
                     </thead>
                     <tbody class="divide-y divide-border-subtle">
                         @foreach ($balances as $row)
-                            <tr>
+                            <tr wire:key="my-balance-{{ $row['id'] }}">
                                 <td class="px-5 py-3 font-medium text-ink">{{ $row['leave_type'] }}</td>
                                 <td class="px-5 py-3 text-right tabular-nums text-ink">{{ $row['quota'] }}</td>
                                 <td class="px-5 py-3 text-right tabular-nums text-ink-muted">{{ $row['used'] }}</td>

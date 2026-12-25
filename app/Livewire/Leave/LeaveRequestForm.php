@@ -4,7 +4,6 @@ namespace App\Livewire\Leave;
 
 use App\Models\CompanySetting;
 use App\Models\Employee;
-use App\Models\Holiday;
 use App\Models\LeaveBalance;
 use App\Models\LeaveRequest;
 use App\Models\LeaveType;
@@ -13,7 +12,6 @@ use App\Models\WorkSchedule;
 use App\Services\LeaveService;
 use App\Support\LeaveDayCalculator;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -114,6 +112,7 @@ class LeaveRequestForm extends Component
                 $available = max(0, (int) $balance->quota - (int) $balance->used - $pendingDays);
 
                 return [
+                    'id' => $balance->id,
                     'leave_type' => $balance->leaveType->name ?? 'Unknown',
                     'code' => $balance->leaveType->code ?? '',
                     'quota' => (int) $balance->quota,
@@ -123,7 +122,7 @@ class LeaveRequestForm extends Component
                 ];
             });
 
-        $preview = $this->calculatePreview($schedule);
+        $preview = $this->calculatePreview($schedule, $leaveService);
 
         return view('livewire.leave.leave-request-form', [
             'currentYear' => $currentYear,
@@ -140,7 +139,7 @@ class LeaveRequestForm extends Component
      *
      * @return array{total: int, byYear: array<int, int>, error: string}
      */
-    protected function calculatePreview(?WorkSchedule $schedule): array
+    protected function calculatePreview(?WorkSchedule $schedule, LeaveService $leaveService): array
     {
         if (! $schedule instanceof WorkSchedule) {
             return ['total' => 0, 'byYear' => [], 'error' => 'No active work schedule configured.'];
@@ -154,20 +153,10 @@ class LeaveRequestForm extends Component
             return ['total' => 0, 'byYear' => [], 'error' => 'End date must be on or after the start date.'];
         }
 
-        $holidays = Holiday::query()
-            ->whereDate('date', '>=', $this->start_date)
-            ->whereDate('date', '<=', $this->end_date)
-            ->get(['date'])
-            ->map(fn (Holiday $holiday): string => Carbon::parse($holiday->date)->format('Y-m-d'))
-            ->values()
-            ->all();
-
-        $byYear = LeaveDayCalculator::splitByYear(
-            CarbonImmutable::parse($this->start_date),
-            CarbonImmutable::parse($this->end_date),
-            $schedule,
-            $holidays,
-        );
+        $start = CarbonImmutable::parse($this->start_date);
+        $end = CarbonImmutable::parse($this->end_date);
+        $holidays = $leaveService->holidayDatesBetween($start, $end);
+        $byYear = LeaveDayCalculator::splitByYear($start, $end, $schedule, $holidays);
 
         return [
             'total' => array_sum($byYear),

@@ -111,11 +111,7 @@ class LeaveBalanceManager extends Component
 
         $balance = $this->editingId !== null
             ? LeaveBalance::query()->findOrFail($this->editingId)
-            : LeaveBalance::query()->firstOrNew([
-                'employee_id' => (int) $data['employee_id'],
-                'leave_type_id' => (int) $data['leave_type_id'],
-                'year' => (int) $data['year'],
-            ]);
+            : new LeaveBalance;
 
         $conflict = LeaveBalance::query()
             ->where('employee_id', (int) $data['employee_id'])
@@ -126,6 +122,12 @@ class LeaveBalanceManager extends Component
 
         if ($conflict) {
             $this->addError('year', 'A leave balance already exists for this employee, type, and year.');
+
+            return;
+        }
+
+        if ($balance->exists && (int) $data['quota'] < (int) $balance->used) {
+            $this->addError('quota', 'Quota cannot be lower than the days already used.');
 
             return;
         }

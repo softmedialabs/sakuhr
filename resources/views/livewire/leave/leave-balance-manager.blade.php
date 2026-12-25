@@ -171,7 +171,7 @@
                             @php
                                 $remaining = max(0, (int) $balance->quota - (int) $balance->used);
                             @endphp
-                            <tr>
+                            <tr wire:key="leave-balance-{{ $balance->id }}">
                                 <td class="px-5 py-3">
                                     <p class="font-medium text-ink">{{ $balance->employee?->full_name ?? '-' }}</p>
                                     <p class="text-xs tabular-nums text-ink-muted">{{ $balance->employee?->employee_code ?? '' }}</p>

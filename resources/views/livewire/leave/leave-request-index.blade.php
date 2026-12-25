@@ -95,7 +95,7 @@
                                     default => 'text-ink-muted',
                                 };
                             @endphp
-                            <tr>
+                            <tr wire:key="leave-request-{{ $leaveRequest->id }}">
                                 <td class="px-5 py-3">
                                     <p class="font-medium text-ink">{{ $leaveRequest->employee?->full_name ?? '-' }}</p>
                                     <p class="text-xs tabular-nums text-ink-muted">{{ $leaveRequest->employee?->employee_code ?? '' }}</p>
@@ -134,8 +134,9 @@
                                         <button
                                             type="button"
                                             wire:click="cancel({{ $leaveRequest->id }})"
+                                            wire:loading.attr="disabled"
                                             wire:confirm="Cancel this leave request?"
-                                            class="inline-flex min-h-9 items-center rounded-md border border-border-subtle px-3 py-1.5 text-xs font-medium text-status-absent hover:border-status-absent"
+                                            class="inline-flex min-h-9 items-center rounded-md border border-border-subtle px-3 py-1.5 text-xs font-medium text-status-absent hover:border-status-absent disabled:opacity-60"
                                         >
                                             Cancel
                                         </button>

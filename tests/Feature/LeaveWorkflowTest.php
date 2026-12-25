@@ -651,4 +651,99 @@ class LeaveWorkflowTest extends TestCase
             'quota' => 15,
         ]);
     }
+
+    public function test_balance_manager_rejects_duplicate_and_quota_below_used(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $employee = Employee::factory()->create(['join_date' => '2025-01-01']);
+
+        $existing = LeaveBalance::factory()->create([
+            'employee_id' => $employee->id,
+            'leave_type_id' => $this->annualLeave->id,
+            'year' => 2026,
+            'quota' => 12,
+            'used' => 5,
+        ]);
+
+        Livewire::actingAs($admin)
+            ->test(LeaveBalanceManager::class)
+            ->set('employee_id', (string) $employee->id)
+            ->set('leave_type_id', (string) $this->annualLeave->id)
+            ->set('year', '2026')
+            ->set('quota', '20')
+            ->call('save')
+            ->assertHasErrors(['year']);
+
+        $this->assertSame(12, $existing->fresh()?->quota);
+
+        Livewire::actingAs($admin)
+            ->test(LeaveBalanceManager::class)
+            ->call('edit', $existing->id)
+            ->set('quota', '4')
+            ->call('save')
+            ->assertHasErrors(['quota']);
+
+        $this->assertSame(12, $existing->fresh()?->quota);
+    }
+
+    public function test_leave_type_manager_blocks_deletion_when_balances_exist(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $employee = Employee::factory()->create(['join_date' => '2025-01-01']);
+
+        LeaveBalance::factory()->create([
+            'employee_id' => $employee->id,
+            'leave_type_id' => $this->annualLeave->id,
+            'year' => 2026,
+            'quota' => 12,
+            'used' => 0,
+        ]);
+
+        $this->assertDatabaseCount('leave_requests', 0);
+
+        Livewire::actingAs($admin)
+            ->test(LeaveTypeManager::class)
+            ->call('delete', $this->annualLeave->id)
+            ->assertSee('Cannot delete a leave type that has existing leave requests or balances.');
+
+        $this->assertDatabaseHas('leave_types', ['id' => $this->annualLeave->id]);
+        $this->assertDatabaseCount('leave_balances', 1);
+    }
+
+    public function test_manager_cannot_approve_own_leave_request_in_queue(): void
+    {
+        $managerEmployee = Employee::factory()->create([
+            'full_name' => 'Self Manager',
+            'join_date' => '2024-01-01',
+        ]);
+        $manager = User::factory()->create([
+            'role' => 'manager',
+            'is_active' => true,
+            'employee_id' => $managerEmployee->id,
+        ]);
+
+        LeaveBalance::factory()->create([
+            'employee_id' => $managerEmployee->id,
+            'leave_type_id' => $this->annualLeave->id,
+            'year' => 2026,
+            'quota' => 12,
+            'used' => 0,
+        ]);
+
+        $service = $this->app->make(LeaveService::class);
+        $selfRequest = $service->submit($managerEmployee, [
+            'leave_type_id' => $this->annualLeave->id,
+            'start_date' => '2026-11-23',
+            'end_date' => '2026-11-24',
+            'reason' => 'Personal break',
+        ]);
+
+        Livewire::actingAs($manager)
+            ->test(LeaveApprovalQueue::class)
+            ->assertDontSee('Self Manager')
+            ->call('approve', $selfRequest->id)
+            ->assertForbidden();
+
+        $this->assertSame('pending', $selfRequest->fresh()?->status);
+    }
 }
