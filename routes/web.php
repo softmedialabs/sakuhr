@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EmployeeDocumentController;
 use App\Http\Controllers\LeaveAttachmentController;
 use App\Http\Controllers\PayslipPdfController;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Livewire\Attendance\AttendanceIndex;
 use App\Livewire\Attendance\ClockInOut;
 use App\Livewire\Dashboard;
@@ -23,6 +24,7 @@ use App\Livewire\Payroll\MyPayslips;
 use App\Livewire\Payroll\PayrollPeriodManager;
 use App\Livewire\Payroll\PayslipDetail;
 use App\Livewire\Payroll\SalaryComponentManager;
+use App\Livewire\Profile\ApiTokens;
 use App\Livewire\Settings\CompanySettingsForm;
 use App\Livewire\Settings\HolidayManager;
 use App\Livewire\Settings\WorkScheduleManager;
@@ -44,6 +46,9 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
+    Route::get('/profile/tokens', SakuHr::resolveLivewire('profile.tokens', ApiTokens::class))
+        ->middleware(EnsureUserIsActive::class)
+        ->name('profile.tokens');
     Route::view('/about', 'pages.about')->name('about');
 
     Route::get('/settings/company', SakuHr::resolveLivewire('settings.company', CompanySettingsForm::class))

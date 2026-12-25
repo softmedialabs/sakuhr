@@ -179,6 +179,13 @@
                                                 <path d="M4 12l8 4.5 8-4.5"></path>
                                                 <path d="M4 16.5L12 21l8-4.5"></path>
                                             </svg>
+                                        @elseif ($icon === 'key')
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                <circle cx="8" cy="12" r="4"></circle>
+                                                <path d="M12 12h9"></path>
+                                                <path d="M18 12v3"></path>
+                                                <path d="M21 12v2"></path>
+                                            </svg>
                                         @else
                                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                                 <circle cx="12" cy="12" r="9"></circle>

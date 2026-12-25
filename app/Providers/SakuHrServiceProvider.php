@@ -34,7 +34,10 @@ use App\Support\Extensions\Defaults\SingleLevelApprovalResolver;
 use App\Support\Extensions\Defaults\SingleScheduleResolver;
 use App\Support\Extensions\ExtensionSlots;
 use App\Support\Extensions\NavigationRegistry;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class SakuHrServiceProvider extends ServiceProvider
@@ -72,6 +75,12 @@ class SakuHrServiceProvider extends ServiceProvider
 
         Gate::define('reviewLeaveApprovals', function (User $user): bool {
             return $user->is_active && ($user->isAdmin() || $user->isManager());
+        });
+
+        RateLimiter::for('api', function (Request $request): Limit {
+            $key = $request->user()?->getAuthIdentifier() ?? $request->ip();
+
+            return Limit::perMinute(60)->by((string) $key);
         });
 
         $navigation = $this->app->make(NavigationRegistry::class);
@@ -236,6 +245,14 @@ class SakuHrServiceProvider extends ServiceProvider
             'order' => 80,
             'ability' => 'manageSettings',
             'ability_target' => CompanySetting::class,
+        ]);
+
+        $navigation->register('system', [
+            'key' => 'api-tokens',
+            'label' => 'API Tokens',
+            'route' => 'profile.tokens',
+            'icon' => 'key',
+            'order' => 90,
         ]);
 
         $navigation->register('system', [
