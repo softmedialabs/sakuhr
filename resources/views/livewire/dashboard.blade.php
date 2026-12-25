@@ -16,27 +16,27 @@
     </div>
 
     <section aria-label="Workspace counts" class="overflow-hidden rounded-lg border border-border-subtle bg-surface">
-        <div class="grid grid-cols-1 divide-y divide-border-subtle sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4">
-            <div class="p-5">
+        <div class="grid grid-cols-1 gap-px bg-border-subtle sm:grid-cols-2 lg:grid-cols-4">
+            <div class="bg-surface p-5">
                 <p class="text-xs font-medium text-ink-muted">
                     {{ $user->isAdmin() ? 'Active employees' : ($user->isManager() ? 'Visible team members' : 'Your active profile') }}
                 </p>
                 <p class="mt-2 text-2xl font-semibold tabular-nums text-ink">{{ $activeEmployeeCount }}</p>
             </div>
 
-            <div class="p-5">
+            <div class="bg-surface p-5">
                 <p class="text-xs font-medium text-ink-muted">Departments</p>
                 <p class="mt-2 text-2xl font-semibold tabular-nums text-ink">{{ $departmentCount }}</p>
             </div>
 
-            <div class="p-5">
+            <div class="bg-surface p-5">
                 <p class="text-xs font-medium text-ink-muted">Pending leave requests</p>
                 <p class="mt-2 text-2xl font-semibold tabular-nums {{ $pendingLeaveCount > 0 ? 'text-amber-text' : 'text-ink' }}">
                     {{ $pendingLeaveCount }}
                 </p>
             </div>
 
-            <div class="p-5">
+            <div class="bg-surface p-5">
                 <p class="text-xs font-medium text-ink-muted">
                     {{ $user->isAdmin() ? 'Generated payslips' : 'Your payslips' }}
                 </p>

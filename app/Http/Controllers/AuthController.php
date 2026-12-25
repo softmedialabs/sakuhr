@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,24 +41,31 @@ class AuthController extends Controller
             return $this->throttledResponse($request, $credentials['email'], $throttleKey);
         }
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        $inactiveAccount = false;
+
+        $authenticated = Auth::attemptWhen(
+            $credentials,
+            function (Authenticatable $user) use (&$inactiveAccount): bool {
+                if (! $user instanceof User || ! $user->is_active) {
+                    $inactiveAccount = true;
+
+                    return false;
+                }
+
+                return true;
+            },
+            $request->boolean('remember')
+        );
+
+        if (! $authenticated) {
             RateLimiter::hit($throttleKey, 60);
 
-            return back()
-                ->withErrors(['email' => trans('auth.failed')])
-                ->onlyInput('email');
-        }
-
-        $user = Auth::user();
-
-        if (! $user instanceof User || ! $user->is_active) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-            RateLimiter::hit($throttleKey, 60);
+            $message = $inactiveAccount
+                ? 'Your account is inactive. Contact your HR administrator.'
+                : trans('auth.failed');
 
             return back()
-                ->withErrors(['email' => 'Your account is inactive. Contact your HR administrator.'])
+                ->withErrors(['email' => $message])
                 ->onlyInput('email');
         }
 

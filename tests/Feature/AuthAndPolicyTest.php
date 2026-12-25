@@ -13,7 +13,9 @@ use App\Models\PayrollPeriod;
 use App\Models\Payslip;
 use App\Models\User;
 use App\Support\Extensions\Defaults\RolePermissionGate;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -65,6 +67,8 @@ class AuthAndPolicyTest extends TestCase
 
     public function test_inactive_user_cannot_login(): void
     {
+        Event::fake([Login::class]);
+
         User::factory()->create([
             'email' => 'inactive@example.test',
             'password' => Hash::make('secret123'),
@@ -78,6 +82,7 @@ class AuthAndPolicyTest extends TestCase
 
         $response->assertRedirect('/login');
         $response->assertSessionHasErrors('email');
+        Event::assertNotDispatched(Login::class);
         $this->assertGuest();
     }
 
@@ -208,6 +213,20 @@ class AuthAndPolicyTest extends TestCase
 
         $this->assertTrue(Gate::forUser($manager)->allows('approve', $teamLeave));
         $this->assertFalse(Gate::forUser($manager)->allows('approve', $unrelatedLeave));
+
+        $ownLeave = LeaveRequest::factory()->create([
+            'employee_id' => $managerEmployee->id,
+            'status' => 'pending',
+        ]);
+        $this->assertFalse(Gate::forUser($manager)->allows('approve', $ownLeave));
+
+        $inactiveAdmin = User::factory()->create([
+            'role' => 'admin',
+            'is_active' => false,
+        ]);
+        $this->assertFalse(Gate::forUser($inactiveAdmin)->allows('viewAny', Employee::class));
+        $this->assertFalse(Gate::forUser($inactiveAdmin)->allows('view', $directReport));
+        $this->assertFalse(Gate::forUser($inactiveAdmin)->allows('manageSettings', CompanySetting::class));
     }
 
     public function test_employee_only_accesses_self_records(): void
@@ -304,6 +323,14 @@ class AuthAndPolicyTest extends TestCase
 
         $this->assertCount(0, $scope->apply(Employee::query(), $inactiveAdmin, 'employees')->get());
         $this->assertCount(0, $scope->apply(Payslip::query(), $inactiveAdmin, 'payslips')->get());
+
+        $unlinkedEmployee = User::factory()->create([
+            'role' => 'employee',
+            'is_active' => true,
+            'employee_id' => null,
+        ]);
+        $this->assertCount(0, $scope->apply(Employee::query(), $unlinkedEmployee, 'employees')->get());
+        $this->assertCount(0, $scope->apply(Employee::query(), $admin, 'unknown_resource')->get());
     }
 
     public function test_dashboard_and_about_shell_meet_accessibility_real_data_and_opsec_rules(): void
@@ -328,7 +355,10 @@ class AuthAndPolicyTest extends TestCase
         $this->assertStringContainsString('Powered by', $dashboardHtml);
         $this->assertStringContainsString('SakuHR', $dashboardHtml);
         $this->assertStringContainsString('<h1', $dashboardHtml);
-        $this->assertStringContainsString('3', $dashboardHtml);
+        $this->assertMatchesRegularExpression(
+            '/Active employees\s*<\/p>\s*<p[^>]*>\s*3\s*<\/p>/s',
+            $dashboardHtml
+        );
         $this->assertStringNotContainsString('—', $dashboardHtml);
 
         // Verify sidebar navigation contains zero dead links.

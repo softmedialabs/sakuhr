@@ -109,6 +109,10 @@ class User extends Authenticatable
             return true;
         }
 
+        if ($employee->department_id === null) {
+            return false;
+        }
+
         if ($employee->relationLoaded('department')) {
             return $employee->department?->manager_id === $this->employee_id;
         }

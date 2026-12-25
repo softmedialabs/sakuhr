@@ -7,12 +7,19 @@
             <p class="mt-2 text-sm text-ink-muted">Use your company account to access HR records, attendance, leave, and payroll.</p>
         </div>
 
-        @if ($errors->any())
+        @php
+            $generalError = collect($errors->getMessages())
+                ->except(['email', 'password'])
+                ->flatten()
+                ->first();
+        @endphp
+
+        @if ($generalError)
             <div
                 role="alert"
                 class="mb-5 rounded-md border border-status-absent/30 bg-red-50 px-4 py-3 text-sm text-status-absent"
             >
-                {{ $errors->first() }}
+                {{ $generalError }}
             </div>
         @endif
 

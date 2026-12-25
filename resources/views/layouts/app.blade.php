@@ -10,7 +10,7 @@
     $initials = collect(explode(' ', trim($userName)))
         ->filter()
         ->take(2)
-        ->map(fn (string $part): string => strtoupper(substr($part, 0, 1)))
+        ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
         ->implode('');
     $pageHeading = $title ?? trim((string) View::yieldContent('title', 'Dashboard'));
     $pageTitle = $pageHeading !== '' ? $pageHeading.' | '.$appName : $appName;
@@ -48,15 +48,18 @@
             <nav aria-label="Primary navigation" class="flex-1 overflow-y-auto px-3 py-5">
                 @foreach ($navGroups as $groupName => $items)
                     <div class="{{ $loop->first ? '' : 'mt-6 border-t border-border-subtle pt-5' }}">
-                        <p class="mb-2 px-3 text-xs font-medium text-ink-muted">
+                        <p class="mb-2 px-3 text-xs font-medium text-ink-sidebar-muted">
                             {{ $groupName === 'primary' ? 'Workspace' : ucfirst($groupName) }}
                         </p>
                         <ul class="space-y-1">
                             @foreach ($items as $item)
                                 @php
                                     $routeName = is_string($item['route'] ?? null) ? $item['route'] : null;
-                                    $href = $routeName && Route::has($routeName) ? route($routeName) : '#';
-                                    $isActive = $routeName ? request()->routeIs($routeName) : false;
+                                    if (! $routeName || ! Route::has($routeName)) {
+                                        continue;
+                                    }
+                                    $href = route($routeName);
+                                    $isActive = request()->routeIs($routeName);
                                 @endphp
                                 <li>
                                     <a
@@ -97,7 +100,7 @@
                     </span>
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-sm font-medium text-ink">{{ $userName }}</p>
-                        <p class="truncate text-xs text-ink-muted">{{ ucfirst($userRole) }}</p>
+                        <p class="truncate text-xs text-ink-sidebar-muted">{{ ucfirst($userRole) }}</p>
                     </div>
                 </div>
 
@@ -183,15 +186,18 @@
             <nav aria-label="Mobile navigation links" class="flex-1 overflow-y-auto px-3 py-5">
                 @foreach ($navGroups as $groupName => $items)
                     <div class="{{ $loop->first ? '' : 'mt-6 border-t border-border-subtle pt-5' }}">
-                        <p class="mb-2 px-3 text-xs font-medium text-ink-muted">
+                        <p class="mb-2 px-3 text-xs font-medium text-ink-sidebar-muted">
                             {{ $groupName === 'primary' ? 'Workspace' : ucfirst($groupName) }}
                         </p>
                         <ul class="space-y-1">
                             @foreach ($items as $item)
                                 @php
                                     $routeName = is_string($item['route'] ?? null) ? $item['route'] : null;
-                                    $href = $routeName && Route::has($routeName) ? route($routeName) : '#';
-                                    $isActive = $routeName ? request()->routeIs($routeName) : false;
+                                    if (! $routeName || ! Route::has($routeName)) {
+                                        continue;
+                                    }
+                                    $href = route($routeName);
+                                    $isActive = request()->routeIs($routeName);
                                 @endphp
                                 <li>
                                     <a
@@ -212,7 +218,7 @@
 
             <div class="border-t border-border-subtle p-4">
                 <p class="truncate text-sm font-medium text-ink">{{ $userName }}</p>
-                <p class="truncate text-xs text-ink-muted">{{ ucfirst($userRole) }}</p>
+                <p class="truncate text-xs text-ink-sidebar-muted">{{ ucfirst($userRole) }}</p>
 
                 <form method="POST" action="{{ route('logout') }}" class="mt-3">
                     @csrf
@@ -228,7 +234,7 @@
     </dialog>
 
     @livewireScripts
-    <script>
+    <script data-navigate-once>
         (function () {
             function bindMobileNav() {
                 var dialog = document.getElementById('mobile-nav-dialog');
@@ -273,7 +279,12 @@
                 });
             }
 
-            document.addEventListener('DOMContentLoaded', bindMobileNav);
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bindMobileNav);
+            } else {
+                bindMobileNav();
+            }
+
             document.addEventListener('livewire:navigated', bindMobileNav);
         })();
     </script>
