@@ -10,6 +10,7 @@ use App\Contracts\PayrollCalculatorContract;
 use App\Contracts\PayrollExporterContract;
 use App\Contracts\PermissionGateContract;
 use App\Contracts\VisibilityScopeContract;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\Attendance;
 use App\Models\CompanySetting;
 use App\Models\Employee;
@@ -39,6 +40,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class SakuHrServiceProvider extends ServiceProvider
 {
@@ -76,6 +78,10 @@ class SakuHrServiceProvider extends ServiceProvider
         Gate::define('reviewLeaveApprovals', function (User $user): bool {
             return $user->is_active && ($user->isAdmin() || $user->isManager());
         });
+
+        Livewire::addPersistentMiddleware([
+            EnsureUserIsActive::class,
+        ]);
 
         RateLimiter::for('api', function (Request $request): Limit {
             $key = $request->user()?->getAuthIdentifier() ?? $request->ip();

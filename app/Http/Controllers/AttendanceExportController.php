@@ -9,6 +9,7 @@ use App\Support\Extensions\Defaults\BasicPayrollExporter;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AttendanceExportController extends Controller
@@ -22,7 +23,11 @@ class AttendanceExportController extends Controller
 
         $validated = $request->validate([
             'start' => ['nullable', 'date_format:Y-m-d'],
-            'end' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:start'],
+            'end' => [
+                'nullable',
+                'date_format:Y-m-d',
+                Rule::when($request->filled('start'), ['after_or_equal:start']),
+            ],
             'format' => ['nullable', 'string', 'in:csv,xlsx'],
         ]);
 

@@ -123,6 +123,23 @@ class AuthAndPolicyTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_user_deactivated_mid_session_is_logged_out_and_redirected_to_login(): void
+    {
+        $user = User::factory()->create(['is_active' => true]);
+
+        $this->actingAs($user)
+            ->get('/dashboard')
+            ->assertOk();
+
+        $user->update(['is_active' => false]);
+
+        $this->get('/dashboard')
+            ->assertRedirect(route('login'))
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
     public function test_admin_policy_matrix_grants_full_access(): void
     {
         $admin = User::factory()->create([

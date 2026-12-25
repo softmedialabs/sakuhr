@@ -390,6 +390,27 @@ class AttendanceTest extends TestCase
         $this->actingAs($employeeUser)->get($url)->assertForbidden();
     }
 
+    public function test_attendance_export_allows_end_date_without_start_date(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $employee = Employee::factory()->create(['employee_code' => 'EMP-901']);
+
+        Attendance::factory()->create([
+            'employee_id' => $employee->id,
+            'date' => '2026-12-23',
+            'status' => 'present',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('attendance.export', [
+            'end' => '2026-12-25',
+            'format' => 'csv',
+        ]));
+
+        $response->assertOk();
+        $response->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringContainsString('EMP-901', $response->streamedContent());
+    }
+
     public function test_private_selfie_route_enforces_authorization_and_nosniff(): void
     {
         $department = Department::factory()->create();

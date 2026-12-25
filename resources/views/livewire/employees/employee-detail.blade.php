@@ -207,7 +207,7 @@
                                 <tr>
                                     <td class="px-5 py-3 font-medium text-ink">{{ $document->original_filename }}</td>
                                     <td class="px-5 py-3 text-ink-muted">{{ $documentTypeLabels[$document->type] ?? ucfirst((string) $document->type) }}</td>
-                                    <td class="px-5 py-3 tabular-nums text-ink-muted">{{ $document->created_at?->format('Y-m-d') ?? '-' }}</td>
+                                    <td class="px-5 py-3 tabular-nums text-ink-muted">{{ $document->created_at?->copy()->setTimezone($timezone)->format('Y-m-d') ?? '-' }}</td>
                                     <td class="px-5 py-3 text-right">
                                         <div class="inline-flex items-center gap-2">
                                             <a

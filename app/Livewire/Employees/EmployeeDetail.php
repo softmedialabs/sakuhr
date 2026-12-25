@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Employees;
 
+use App\Models\CompanySetting;
 use App\Models\Employee;
 use App\Models\EmployeeDocument;
 use App\Models\EmployeeSalaryComponent;
@@ -147,7 +148,7 @@ class EmployeeDetail extends Component
             'salaryComponentAmount' => trim($this->salaryComponentAmount),
         ], [
             'salaryComponentId' => ['required', 'integer', 'exists:salary_components,id'],
-            'salaryComponentAmount' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99'],
+            'salaryComponentAmount' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999999999.99'],
         ])->validate();
 
         $component = SalaryComponent::query()->findOrFail((int) $data['salaryComponentId']);
@@ -245,6 +246,8 @@ class EmployeeDetail extends Component
                 ->get();
         }
 
+        $timezone = CompanySetting::query()->value('timezone') ?: (string) config('app.timezone', 'UTC');
+
         return view('livewire.employees.employee-detail', [
             'employee' => $employee,
             'sensitive' => $sensitive,
@@ -256,6 +259,7 @@ class EmployeeDetail extends Component
             'canManagePayroll' => $canManagePayroll,
             'canUpdate' => $canUpdate,
             'documentTypeLabels' => $this->documentTypeLabels(),
+            'timezone' => (string) $timezone,
         ])->title($employee->full_name);
     }
 

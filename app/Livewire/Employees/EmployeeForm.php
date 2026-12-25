@@ -3,6 +3,7 @@
 namespace App\Livewire\Employees;
 
 use App\Events\EmployeeCreated;
+use App\Models\CompanySetting;
 use App\Models\Department;
 use App\Models\Employee;
 use App\Models\JobPosition;
@@ -82,7 +83,8 @@ class EmployeeForm extends Component
         }
 
         Gate::authorize('create', Employee::class);
-        $this->join_date = now()->toDateString();
+        $timezone = CompanySetting::query()->value('timezone') ?: (string) config('app.timezone', 'UTC');
+        $this->join_date = now((string) $timezone)->toDateString();
     }
 
     /**
@@ -183,7 +185,7 @@ class EmployeeForm extends Component
             'join_date' => ['required', 'date_format:Y-m-d'],
             'employment_status' => ['required', 'string', 'in:active,probation,resigned'],
             'resigned_at' => ['nullable', 'date_format:Y-m-d'],
-            'basic_salary' => ['required', 'numeric', 'min:0'],
+            'basic_salary' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
             'bank_name' => ['nullable', 'string', 'max:100'],
             'bank_account_number' => ['nullable', 'string', 'max:100'],
             'bank_account_holder' => ['nullable', 'string', 'max:255'],

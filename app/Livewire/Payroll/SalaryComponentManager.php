@@ -97,7 +97,7 @@ class SalaryComponentManager extends Component
                 Rule::unique('salary_components', 'code')->ignore($this->editingId),
             ],
             'type' => ['required', 'string', 'in:earning,deduction'],
-            'default_amount' => ['required', 'numeric', 'min:0', 'max:999999999999.99'],
+            'default_amount' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:999999999999.99'],
             'is_active' => ['boolean'],
         ])->validate();
 

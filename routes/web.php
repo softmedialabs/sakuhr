@@ -43,11 +43,10 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/login', [AuthController::class, 'store']);
 });
 
-Route::middleware('auth')->group(function (): void {
+Route::middleware(['auth', EnsureUserIsActive::class])->group(function (): void {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
-    Route::get('/dashboard', Dashboard::class)->name('dashboard');
+    Route::get('/dashboard', SakuHr::resolveLivewire('dashboard', Dashboard::class))->name('dashboard');
     Route::get('/profile/tokens', SakuHr::resolveLivewire('profile.tokens', ApiTokens::class))
-        ->middleware(EnsureUserIsActive::class)
         ->name('profile.tokens');
     Route::view('/about', 'pages.about')->name('about');
 

@@ -38,7 +38,10 @@ class EmployeeDocumentController extends Controller
         return $storage->download(
             $document->file_path,
             $downloadName,
-            ['X-Content-Type-Options' => 'nosniff']
+            [
+                'X-Content-Type-Options' => 'nosniff',
+                'Cache-Control' => 'private, no-store',
+            ]
         );
     }
 }
