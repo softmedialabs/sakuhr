@@ -1,9 +1,14 @@
+<p align="left">
+  <img src="public/images/sakuhr-logo.svg" width="56" height="56" alt="SakuHR logo">
+</p>
+
 # SakuHR
 
-Open-source, single-company self-hosted mini HRIS built with Laravel 12, Livewire 3, and Tailwind CSS.
+Open-source, single-company self-hosted mini HRIS built with Laravel 12, Livewire 3, Tailwind CSS v4, and daisyUI v5 (`sakuhr` theme, MIT).
 
 ## Features
 
+- **Modern Workspace UI:** Light 3-level navigation (icon rail, collapsible sub-sidebar, and nested dropdown menus), `Ctrl+K` quick page jump, responsive native `<dialog>` mobile drawer, self-hosted `Plus Jakarta Sans` typography, custom `daisyUI v5` theme (`sakuhr`), and a live company-timezone dashboard with a real 7-day attendance trend chart.
 - **Organization & Employees:** Departments, job positions, single-company settings, encrypted PII (`nik` and bank account fields) with HMAC-SHA256 blind-index uniqueness (`nik_hash`), and private document storage served through authorized routes.
 - **Attendance:** GPS and selfie check-in/out with configurable `flag` or `strict` location policy, daily cutoff command (`attendance:close-day`), and streaming CSV/XLSX attendance summary exports.
 - **Leave Management:** Configurable leave types, working-day and cross-year balance calculation with holiday exclusion, and transactional 1-level manager approval or rejection.
@@ -130,7 +135,8 @@ SakuHR provides container-bound contracts, registries, domain events, and explic
 | Class | Purpose |
 |---|---|
 | `SakuHr` | Exact-class model boot hooks (`bootingModel`, `applyModelHooks`) and Livewire component overrides (`overrideLivewire`, `resolveLivewire`) |
-| `NavigationRegistry` | Registers and sorts sidebar navigation items by group and key (`register`, `all`) |
+| `NavigationRegistry` | Registers and sorts navigation items and nested `children` (up to 3 levels) by group and key (`register`, `all`) |
+| `NavigationTree` | Resolves permission-filtered navigation trees, active parent/child states, and searchable leaf items (`resolve`) |
 | `ExtensionSlots` | Registers and renders prioritized Blade view extension callbacks (`register`, `render`) |
 
 ### Domain Events (`app/Events/`)

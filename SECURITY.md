@@ -27,5 +27,11 @@ Please include:
 ## Security Posture Notes
 
 - Sensitive PII (`nik` and bank fields) is encrypted at rest using Laravel's `encrypted` cast with an HMAC-SHA256 blind index (`nik_hash`) for uniqueness.
-- Selfies, employee documents, and payslip PDFs are stored on private storage (`local` disk by default, or private S3-compatible bucket) and must only be served through authorized routes.
+- Deactivated users are blocked across API (`403`), web sessions, and Livewire update requests via `EnsureUserIsActive` (registered as persistent Livewire middleware).
+- Selfies, employee documents, leave attachments, and payslip PDFs are stored on private storage (`local` disk by default, or private S3-compatible bucket) and served only through authorized routes with `X-Content-Type-Options: nosniff` and `Cache-Control: private, no-store`.
+- DomPDF payslip rendering disables remote assets, embedded PHP, and JavaScript (`isRemoteEnabled`, `isPhpEnabled`, and `isJavascriptEnabled` set to `false`).
 - Always set a strong `APP_KEY` (and optionally a dedicated `SAKUHR_BLIND_INDEX_KEY`) and disable `APP_DEBUG` in production.
+
+## Dependency Advisory Notes
+
+- `openspout/openspout` `v4.28.5` is affected by `GHSA-84qc-g7hh-cwgg` (memory exhaustion in ODS and XLSX **readers**). SakuHR imports only OpenSpout **writer** classes (`CSV\Writer` and `XLSX\Writer`) and does not invoke readers, so this advisory is not reachable in v1.0.x.
