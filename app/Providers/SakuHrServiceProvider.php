@@ -79,6 +79,67 @@ class SakuHrServiceProvider extends ServiceProvider
             'order' => 10,
         ]);
 
+        $navigation->register('primary', [
+            'key' => 'employees',
+            'label' => 'Employees',
+            'route' => 'employees.index',
+            'active' => 'employees.*',
+            'icon' => 'employees',
+            'order' => 20,
+            'ability' => 'viewAny',
+            'ability_target' => Employee::class,
+        ]);
+
+        $navigation->register('organization', [
+            'key' => 'departments',
+            'label' => 'Departments',
+            'route' => 'organization.departments',
+            'icon' => 'departments',
+            'order' => 30,
+            'ability' => 'manageSettings',
+            'ability_target' => CompanySetting::class,
+        ]);
+
+        $navigation->register('organization', [
+            'key' => 'positions',
+            'label' => 'Job positions',
+            'route' => 'organization.positions',
+            'icon' => 'positions',
+            'order' => 40,
+            'ability' => 'manageSettings',
+            'ability_target' => CompanySetting::class,
+        ]);
+
+        $navigation->register('settings', [
+            'key' => 'company-settings',
+            'label' => 'Company',
+            'route' => 'settings.company',
+            'icon' => 'settings',
+            'order' => 50,
+            'ability' => 'manageSettings',
+            'ability_target' => CompanySetting::class,
+        ]);
+
+        $navigation->register('settings', [
+            'key' => 'work-schedules',
+            'label' => 'Work schedules',
+            'route' => 'settings.schedules',
+            'icon' => 'schedule',
+            'order' => 60,
+            'ability' => 'manageSettings',
+            'ability_target' => CompanySetting::class,
+        ]);
+
+        $navigation->register('settings', [
+            'key' => 'holidays',
+            'label' => 'Holidays',
+            'route' => 'settings.holidays',
+            'icon' => 'calendar',
+            'order' => 70,
+            'ability' => 'manageSettings',
+            'ability_target' => CompanySetting::class,
+        ]);
+
         $navigation->register('system', [
             'key' => 'about',
             'label' => 'About',

@@ -4,6 +4,39 @@
     $slots = app(\App\Support\Extensions\ExtensionSlots::class);
     $appName = $branding->appName();
     $navGroups = $navigation->all();
+    $visibleNavGroups = [];
+
+    foreach ($navGroups as $groupName => $items) {
+        $visibleItems = [];
+
+        foreach ($items as $item) {
+            $routeName = is_string($item['route'] ?? null) ? $item['route'] : null;
+
+            if (! $routeName || ! Route::has($routeName)) {
+                continue;
+            }
+
+            $ability = is_string($item['ability'] ?? null) ? $item['ability'] : null;
+            $abilityTarget = $item['ability_target'] ?? null;
+
+            if ($ability !== null) {
+                $allowed = $abilityTarget !== null
+                    ? Gate::allows($ability, $abilityTarget)
+                    : Gate::allows($ability);
+
+                if (! $allowed) {
+                    continue;
+                }
+            }
+
+            $visibleItems[] = $item;
+        }
+
+        if ($visibleItems !== []) {
+            $visibleNavGroups[$groupName] = $visibleItems;
+        }
+    }
+
     $currentUser = auth()->user();
     $userName = $currentUser?->name ?? 'User';
     $userRole = $currentUser?->role ?? 'employee';
@@ -46,7 +79,7 @@
             </div>
 
             <nav aria-label="Primary navigation" class="flex-1 overflow-y-auto px-3 py-5">
-                @foreach ($navGroups as $groupName => $items)
+                @foreach ($visibleNavGroups as $groupName => $items)
                     <div class="{{ $loop->first ? '' : 'mt-6 border-t border-border-subtle pt-5' }}">
                         <p class="mb-2 px-3 text-xs font-medium text-ink-sidebar-muted">
                             {{ $groupName === 'primary' ? 'Workspace' : ucfirst($groupName) }}
@@ -54,12 +87,11 @@
                         <ul class="space-y-1">
                             @foreach ($items as $item)
                                 @php
-                                    $routeName = is_string($item['route'] ?? null) ? $item['route'] : null;
-                                    if (! $routeName || ! Route::has($routeName)) {
-                                        continue;
-                                    }
+                                    $routeName = (string) $item['route'];
+                                    $activePattern = is_string($item['active'] ?? null) ? $item['active'] : $routeName;
                                     $href = route($routeName);
-                                    $isActive = request()->routeIs($routeName);
+                                    $isActive = request()->routeIs($activePattern);
+                                    $icon = (string) ($item['icon'] ?? '');
                                 @endphp
                                 <li>
                                     <a
@@ -68,12 +100,47 @@
                                         @if ($isActive) aria-current="page" @endif
                                         class="flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors {{ $isActive ? 'bg-teal-soft text-teal-primary' : 'text-ink hover:bg-surface hover:text-teal-primary' }}"
                                     >
-                                        @if (($item['icon'] ?? '') === 'dashboard')
+                                        @if ($icon === 'dashboard')
                                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                                 <rect x="3" y="3" width="7" height="7" rx="1"></rect>
                                                 <rect x="14" y="3" width="7" height="7" rx="1"></rect>
                                                 <rect x="3" y="14" width="7" height="7" rx="1"></rect>
                                                 <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                                            </svg>
+                                        @elseif ($icon === 'employees')
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                <circle cx="9" cy="8" r="3"></circle>
+                                                <path d="M3 19a6 6 0 0 1 12 0"></path>
+                                                <path d="M16 11a3 3 0 1 0 0-6"></path>
+                                                <path d="M18 19a5 5 0 0 0-3-4.5"></path>
+                                            </svg>
+                                        @elseif ($icon === 'departments')
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                <rect x="9" y="3" width="6" height="5" rx="1"></rect>
+                                                <rect x="3" y="16" width="6" height="5" rx="1"></rect>
+                                                <rect x="15" y="16" width="6" height="5" rx="1"></rect>
+                                                <path d="M12 8v4M6 16v-4h12v4"></path>
+                                            </svg>
+                                        @elseif ($icon === 'positions')
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                <rect x="3" y="7" width="18" height="13" rx="2"></rect>
+                                                <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                                            </svg>
+                                        @elseif ($icon === 'settings')
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                <path d="M4 21V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"></path>
+                                                <path d="M2 21h20"></path>
+                                                <path d="M9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4"></path>
+                                            </svg>
+                                        @elseif ($icon === 'schedule')
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                <circle cx="12" cy="12" r="9"></circle>
+                                                <path d="M12 7v5l3 2"></path>
+                                            </svg>
+                                        @elseif ($icon === 'calendar')
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                                <path d="M3 10h18M8 3v4M16 3v4"></path>
                                             </svg>
                                         @else
                                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
@@ -184,7 +251,7 @@
             </div>
 
             <nav aria-label="Mobile navigation links" class="flex-1 overflow-y-auto px-3 py-5">
-                @foreach ($navGroups as $groupName => $items)
+                @foreach ($visibleNavGroups as $groupName => $items)
                     <div class="{{ $loop->first ? '' : 'mt-6 border-t border-border-subtle pt-5' }}">
                         <p class="mb-2 px-3 text-xs font-medium text-ink-sidebar-muted">
                             {{ $groupName === 'primary' ? 'Workspace' : ucfirst($groupName) }}
@@ -192,12 +259,10 @@
                         <ul class="space-y-1">
                             @foreach ($items as $item)
                                 @php
-                                    $routeName = is_string($item['route'] ?? null) ? $item['route'] : null;
-                                    if (! $routeName || ! Route::has($routeName)) {
-                                        continue;
-                                    }
+                                    $routeName = (string) $item['route'];
+                                    $activePattern = is_string($item['active'] ?? null) ? $item['active'] : $routeName;
                                     $href = route($routeName);
-                                    $isActive = request()->routeIs($routeName);
+                                    $isActive = request()->routeIs($activePattern);
                                 @endphp
                                 <li>
                                     <a
