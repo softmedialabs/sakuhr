@@ -162,6 +162,23 @@
                                                 <circle cx="12" cy="12" r="9"></circle>
                                                 <path d="M8.5 12.5l2.5 2.5 4.5-5"></path>
                                             </svg>
+                                        @elseif ($icon === 'payslip')
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                <path d="M6 3h12a1 1 0 0 1 1 1v17l-3.5-2-3.5 2-3.5-2-3.5 2V4a1 1 0 0 1 1-1z"></path>
+                                                <path d="M9 8h6M9 12h6M9 16h3"></path>
+                                            </svg>
+                                        @elseif ($icon === 'payroll')
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                                                <circle cx="12" cy="12" r="3"></circle>
+                                                <path d="M6 12h.01M18 12h.01"></path>
+                                            </svg>
+                                        @elseif ($icon === 'components')
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                <path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"></path>
+                                                <path d="M4 12l8 4.5 8-4.5"></path>
+                                                <path d="M4 16.5L12 21l8-4.5"></path>
+                                            </svg>
                                         @else
                                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                                 <circle cx="12" cy="12" r="9"></circle>

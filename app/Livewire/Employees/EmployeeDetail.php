@@ -4,6 +4,10 @@ namespace App\Livewire\Employees;
 
 use App\Models\Employee;
 use App\Models\EmployeeDocument;
+use App\Models\EmployeeSalaryComponent;
+use App\Models\PayrollPeriod;
+use App\Models\SalaryComponent;
+use App\Support\Money;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -27,6 +31,12 @@ class EmployeeDetail extends Component
     public mixed $documentFile = null;
 
     public string $documentMessage = '';
+
+    public string $salaryComponentId = '';
+
+    public string $salaryComponentAmount = '';
+
+    public string $salaryComponentMessage = '';
 
     /**
      * Store only the employee ID to prevent serializing PII in Livewire state.
@@ -123,6 +133,61 @@ class EmployeeDetail extends Component
         $this->documentMessage = 'Document deleted.';
     }
 
+    /**
+     * Assign or update a flat salary component override for this employee (admin only).
+     */
+    public function assignSalaryComponent(): void
+    {
+        Gate::authorize('managePayroll', PayrollPeriod::class);
+
+        $this->salaryComponentMessage = '';
+
+        $data = validator([
+            'salaryComponentId' => trim($this->salaryComponentId),
+            'salaryComponentAmount' => trim($this->salaryComponentAmount),
+        ], [
+            'salaryComponentId' => ['required', 'integer', 'exists:salary_components,id'],
+            'salaryComponentAmount' => ['nullable', 'numeric', 'min:0', 'max:999999999999.99'],
+        ])->validate();
+
+        $component = SalaryComponent::query()->findOrFail((int) $data['salaryComponentId']);
+        $rawAmount = $data['salaryComponentAmount'] !== '' && $data['salaryComponentAmount'] !== null
+            ? $data['salaryComponentAmount']
+            : $component->default_amount;
+
+        EmployeeSalaryComponent::query()->updateOrCreate(
+            [
+                'employee_id' => $this->employeeId,
+                'salary_component_id' => $component->id,
+            ],
+            [
+                'amount' => Money::fromCents(Money::toCents($rawAmount)),
+            ]
+        );
+
+        $this->salaryComponentId = '';
+        $this->salaryComponentAmount = '';
+        $this->salaryComponentMessage = 'Salary component assigned.';
+    }
+
+    /**
+     * Remove a salary component assignment from this employee (admin only).
+     */
+    public function removeSalaryComponent(int $assignmentId): void
+    {
+        Gate::authorize('managePayroll', PayrollPeriod::class);
+
+        $this->salaryComponentMessage = '';
+
+        $assignment = EmployeeSalaryComponent::query()
+            ->where('employee_id', $this->employeeId)
+            ->findOrFail($assignmentId);
+
+        $assignment->delete();
+
+        $this->salaryComponentMessage = 'Salary component removed.';
+    }
+
     public function render(): View
     {
         $employee = Employee::query()
@@ -146,10 +211,13 @@ class EmployeeDetail extends Component
 
         $canViewSensitive = Gate::allows('viewSensitive', $employee);
         $canManageDocuments = Gate::allows('create', EmployeeDocument::class);
+        $canManagePayroll = Gate::allows('managePayroll', PayrollPeriod::class);
         $canUpdate = Gate::allows('update', $employee);
 
         $sensitive = null;
         $documents = collect();
+        $assignedSalaryComponents = collect();
+        $availableSalaryComponents = collect();
 
         if ($canViewSensitive) {
             $sensitive = Employee::query()
@@ -162,12 +230,30 @@ class EmployeeDetail extends Component
                 ->get();
         }
 
+        if ($canManagePayroll) {
+            $assignedSalaryComponents = EmployeeSalaryComponent::query()
+                ->where('employee_id', $this->employeeId)
+                ->with('salaryComponent:id,name,code,type,is_active')
+                ->orderBy('id')
+                ->get();
+
+            $availableSalaryComponents = SalaryComponent::query()
+                ->select(['id', 'name', 'code', 'type', 'default_amount', 'is_active'])
+                ->where('is_active', true)
+                ->orderBy('type')
+                ->orderBy('name')
+                ->get();
+        }
+
         return view('livewire.employees.employee-detail', [
             'employee' => $employee,
             'sensitive' => $sensitive,
             'documents' => $documents,
+            'assignedSalaryComponents' => $assignedSalaryComponents,
+            'availableSalaryComponents' => $availableSalaryComponents,
             'canViewSensitive' => $canViewSensitive,
             'canManageDocuments' => $canManageDocuments,
+            'canManagePayroll' => $canManagePayroll,
             'canUpdate' => $canUpdate,
             'documentTypeLabels' => $this->documentTypeLabels(),
         ])->title($employee->full_name);

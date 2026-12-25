@@ -137,6 +137,37 @@ class SakuHrServiceProvider extends ServiceProvider
             'ability' => 'reviewLeaveApprovals',
         ]);
 
+        $navigation->register('primary', [
+            'key' => 'my-payslips',
+            'label' => 'My Payslips',
+            'route' => 'payroll.my-payslips',
+            'active' => 'payroll.my-payslips',
+            'icon' => 'payslip',
+            'order' => 26,
+        ]);
+
+        $navigation->register('payroll', [
+            'key' => 'payroll-periods',
+            'label' => 'Payroll Periods',
+            'route' => 'payroll.periods',
+            'active' => 'payroll.periods',
+            'icon' => 'payroll',
+            'order' => 28,
+            'ability' => 'managePayroll',
+            'ability_target' => PayrollPeriod::class,
+        ]);
+
+        $navigation->register('payroll', [
+            'key' => 'salary-components',
+            'label' => 'Salary Components',
+            'route' => 'payroll.components',
+            'active' => 'payroll.components',
+            'icon' => 'components',
+            'order' => 29,
+            'ability' => 'managePayroll',
+            'ability_target' => PayrollPeriod::class,
+        ]);
+
         $navigation->register('organization', [
             'key' => 'departments',
             'label' => 'Departments',

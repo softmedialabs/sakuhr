@@ -5,6 +5,7 @@ use App\Http\Controllers\AttendancePhotoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EmployeeDocumentController;
 use App\Http\Controllers\LeaveAttachmentController;
+use App\Http\Controllers\PayslipPdfController;
 use App\Livewire\Attendance\AttendanceIndex;
 use App\Livewire\Attendance\ClockInOut;
 use App\Livewire\Dashboard;
@@ -18,6 +19,10 @@ use App\Livewire\Leave\LeaveRequestIndex;
 use App\Livewire\Leave\LeaveTypeManager;
 use App\Livewire\Organization\DepartmentManager;
 use App\Livewire\Organization\JobPositionManager;
+use App\Livewire\Payroll\MyPayslips;
+use App\Livewire\Payroll\PayrollPeriodManager;
+use App\Livewire\Payroll\PayslipDetail;
+use App\Livewire\Payroll\SalaryComponentManager;
 use App\Livewire\Settings\CompanySettingsForm;
 use App\Livewire\Settings\HolidayManager;
 use App\Livewire\Settings\WorkScheduleManager;
@@ -86,4 +91,15 @@ Route::middleware('auth')->group(function (): void {
         ->name('leave.balances');
     Route::get('/leave-requests/{leaveRequest}/attachment', [LeaveAttachmentController::class, 'download'])
         ->name('leave.attachment');
+
+    Route::get('/my-payslips', SakuHr::resolveLivewire('payroll.my-payslips', MyPayslips::class))
+        ->name('payroll.my-payslips');
+    Route::get('/payroll/components', SakuHr::resolveLivewire('payroll.components', SalaryComponentManager::class))
+        ->name('payroll.components');
+    Route::get('/payroll/periods', SakuHr::resolveLivewire('payroll.periods', PayrollPeriodManager::class))
+        ->name('payroll.periods');
+    Route::get('/payroll/payslips/{payslip}', SakuHr::resolveLivewire('payroll.payslips.show', PayslipDetail::class))
+        ->name('payroll.payslips.show');
+    Route::get('/payslips/{payslip}/pdf', [PayslipPdfController::class, 'download'])
+        ->name('payroll.payslips.pdf');
 });

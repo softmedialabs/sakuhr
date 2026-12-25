@@ -236,4 +236,117 @@
             @endif
         </section>
     @endif
+
+    @if ($canManagePayroll)
+        <section aria-labelledby="salary-components-heading" class="rounded-lg border border-border-subtle bg-surface">
+            <div class="border-b border-border-subtle px-5 py-4">
+                <h2 id="salary-components-heading" class="text-base font-semibold text-ink">Salary components</h2>
+                <p class="mt-1 text-xs text-ink-muted">Admin-only flat monthly earning and deduction overrides included in draft payroll runs.</p>
+            </div>
+
+            @if ($salaryComponentMessage !== '')
+                <div role="status" class="border-b border-teal-primary/20 bg-teal-soft px-5 py-3 text-sm font-medium text-teal-hover">
+                    {{ $salaryComponentMessage }}
+                </div>
+            @endif
+
+            <form wire:submit="assignSalaryComponent" class="grid grid-cols-1 gap-4 border-b border-border-subtle bg-canvas p-5 sm:grid-cols-3 sm:items-end">
+                <div>
+                    <label for="salary-component-select" class="block text-xs font-medium text-ink-muted">Component</label>
+                    <select
+                        id="salary-component-select"
+                        wire:model="salaryComponentId"
+                        required
+                        class="mt-1 block min-h-11 w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm text-ink focus:border-teal-primary"
+                    >
+                        <option value="">Select component</option>
+                        @foreach ($availableSalaryComponents as $component)
+                            <option value="{{ $component->id }}">
+                                {{ $component->name }} ({{ ucfirst((string) $component->type) }}, default {{ \App\Support\Money::format($component->default_amount) }})
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('salaryComponentId')
+                        <p role="alert" class="mt-1.5 text-xs font-medium text-status-absent">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="salary-component-amount" class="block text-xs font-medium text-ink-muted">Amount override (blank uses default)</label>
+                    <input
+                        id="salary-component-amount"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        wire:model="salaryComponentAmount"
+                        placeholder="Use default amount"
+                        class="mt-1 block min-h-11 w-full rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm tabular-nums text-ink focus:border-teal-primary"
+                    >
+                    @error('salaryComponentAmount')
+                        <p role="alert" class="mt-1.5 text-xs font-medium text-status-absent">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <button
+                        type="submit"
+                        wire:loading.attr="disabled"
+                        class="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-teal-primary px-4 py-2 text-sm font-medium text-white hover:bg-teal-hover disabled:opacity-60 sm:w-auto"
+                    >
+                        Assign component
+                    </button>
+                    <span wire:loading wire:target="assignSalaryComponent,removeSalaryComponent" class="text-xs font-medium text-teal-primary">Saving...</span>
+                </div>
+            </form>
+
+            @if ($assignedSalaryComponents->isEmpty())
+                <div class="px-5 py-10 text-center">
+                    <p class="text-sm font-medium text-ink">No salary components assigned yet.</p>
+                    <p class="mt-1 text-xs text-ink-muted">Only basic salary will apply until components are assigned above.</p>
+                </div>
+            @else
+                <div class="overflow-x-auto">
+                    <table class="w-full min-w-[36rem] border-collapse text-left text-sm">
+                        <thead>
+                            <tr class="border-b border-border-subtle bg-canvas text-xs font-medium text-ink-muted">
+                                <th scope="col" class="px-5 py-3">Component</th>
+                                <th scope="col" class="px-5 py-3">Type</th>
+                                <th scope="col" class="px-5 py-3">Status</th>
+                                <th scope="col" class="px-5 py-3 text-right">Amount</th>
+                                <th scope="col" class="px-5 py-3 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border-subtle">
+                            @foreach ($assignedSalaryComponents as $assignment)
+                                <tr wire:key="employee-component-{{ $assignment->id }}">
+                                    <td class="px-5 py-3">
+                                        <p class="font-medium text-ink">{{ $assignment->salaryComponent?->name ?? '-' }}</p>
+                                        <p class="text-xs tabular-nums text-ink-muted">{{ $assignment->salaryComponent?->code ?? '-' }}</p>
+                                    </td>
+                                    <td class="px-5 py-3 text-xs font-semibold {{ $assignment->salaryComponent?->type === 'earning' ? 'text-status-present' : 'text-amber-text' }}">
+                                        {{ $assignment->salaryComponent ? ucfirst((string) $assignment->salaryComponent->type) : '-' }}
+                                    </td>
+                                    <td class="px-5 py-3 text-xs font-semibold {{ $assignment->salaryComponent?->is_active ? 'text-status-present' : 'text-ink-muted' }}">
+                                        {{ $assignment->salaryComponent?->is_active ? 'Active' : 'Inactive' }}
+                                    </td>
+                                    <td class="px-5 py-3 text-right tabular-nums text-ink">{{ \App\Support\Money::format($assignment->amount) }}</td>
+                                    <td class="px-5 py-3 text-right">
+                                        <button
+                                            type="button"
+                                            wire:click="removeSalaryComponent({{ $assignment->id }})"
+                                            wire:confirm="Remove this salary component from the employee?"
+                                            wire:loading.attr="disabled"
+                                            class="inline-flex min-h-9 items-center rounded-md border border-border-subtle px-3 py-1.5 text-xs font-medium text-status-absent hover:border-status-absent disabled:opacity-60"
+                                        >
+                                            Remove
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </section>
+    @endif
 </div>
