@@ -107,6 +107,16 @@
                                                 <rect x="3" y="14" width="7" height="7" rx="1"></rect>
                                                 <rect x="14" y="14" width="7" height="7" rx="1"></rect>
                                             </svg>
+                                        @elseif ($icon === 'clock')
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                <circle cx="12" cy="12" r="9"></circle>
+                                                <path d="M12 7v5l3 2"></path>
+                                            </svg>
+                                        @elseif ($icon === 'attendance')
+                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+                                                <path d="M8 10h8M8 14h5"></path>
+                                            </svg>
                                         @elseif ($icon === 'employees')
                                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                                 <circle cx="9" cy="8" r="3"></circle>

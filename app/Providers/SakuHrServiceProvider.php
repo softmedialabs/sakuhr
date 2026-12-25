@@ -80,6 +80,27 @@ class SakuHrServiceProvider extends ServiceProvider
         ]);
 
         $navigation->register('primary', [
+            'key' => 'clock-in-out',
+            'label' => 'Clock In / Out',
+            'route' => 'attendance.clock',
+            'icon' => 'clock',
+            'order' => 15,
+            'ability' => 'record',
+            'ability_target' => Attendance::class,
+        ]);
+
+        $navigation->register('primary', [
+            'key' => 'attendance',
+            'label' => 'Attendance',
+            'route' => 'attendance.index',
+            'active' => 'attendance.index',
+            'icon' => 'attendance',
+            'order' => 18,
+            'ability' => 'viewAny',
+            'ability_target' => Attendance::class,
+        ]);
+
+        $navigation->register('primary', [
             'key' => 'employees',
             'label' => 'Employees',
             'route' => 'employees.index',

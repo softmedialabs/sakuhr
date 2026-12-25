@@ -1,7 +1,11 @@
 <?php
 
+use App\Http\Controllers\AttendanceExportController;
+use App\Http\Controllers\AttendancePhotoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EmployeeDocumentController;
+use App\Livewire\Attendance\AttendanceIndex;
+use App\Livewire\Attendance\ClockInOut;
 use App\Livewire\Dashboard;
 use App\Livewire\Employees\EmployeeDetail;
 use App\Livewire\Employees\EmployeeForm;
@@ -53,4 +57,14 @@ Route::middleware('auth')->group(function (): void {
         ->name('employees.show');
     Route::get('/employees/{employee}/documents/{document}/download', [EmployeeDocumentController::class, 'download'])
         ->name('employees.documents.download');
+
+    Route::get('/attendance/clock', SakuHr::resolveLivewire('attendance.clock', ClockInOut::class))
+        ->name('attendance.clock');
+    Route::get('/attendance', SakuHr::resolveLivewire('attendance.index', AttendanceIndex::class))
+        ->name('attendance.index');
+    Route::get('/attendance/export', [AttendanceExportController::class, 'download'])
+        ->name('attendance.export');
+    Route::get('/attendances/{attendance}/photo/{type}', [AttendancePhotoController::class, 'show'])
+        ->whereIn('type', ['in', 'out'])
+        ->name('attendance.photo');
 });

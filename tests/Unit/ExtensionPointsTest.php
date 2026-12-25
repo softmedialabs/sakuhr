@@ -31,12 +31,15 @@ use App\Support\Extensions\NavigationRegistry;
 use App\Support\Extensions\SakuHr;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\HtmlString;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Tests\TestCase;
 
 class ExtensionPointsTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function tearDown(): void
     {
         SakuHr::reset();
@@ -214,7 +217,10 @@ class ExtensionPointsTest extends TestCase
         $response->sendContent();
         $csv = (string) ob_get_clean();
 
-        $this->assertSame("date,employee_code,status\n", $csv);
+        $this->assertSame(
+            "date,employee_code,employee_name,status,clock_in_at,clock_out_at,is_flagged_location,notes\n",
+            $csv
+        );
     }
 
     public function test_domain_events_expose_expected_public_properties(): void
