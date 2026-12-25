@@ -28,7 +28,8 @@ class EmployeeDocumentController extends Controller
             abort(404);
         }
 
-        $downloadName = basename((string) $document->original_filename);
+        $cleanName = preg_replace('/[\x00-\x1F\x7F]/', '', (string) $document->original_filename) ?? '';
+        $downloadName = basename(str_replace('\\', '/', $cleanName));
 
         if ($downloadName === '') {
             $downloadName = 'document';

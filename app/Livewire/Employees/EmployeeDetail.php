@@ -49,7 +49,7 @@ class EmployeeDetail extends Component
 
         $this->validate([
             'documentType' => ['required', 'string', 'in:id_card,tax_id,contract,certificate,other'],
-            'documentFile' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'documentFile' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'extensions:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
 
         $file = $this->documentFile;
@@ -61,8 +61,15 @@ class EmployeeDetail extends Component
         }
 
         $employee = Employee::query()->select(['id'])->findOrFail($this->employeeId);
-        $extension = strtolower($file->getClientOriginalExtension());
-        $storedName = Str::uuid()->toString().($extension !== '' ? '.'.$extension : '');
+        $extension = strtolower($file->extension() ?: '');
+
+        if ($extension === '' || ! in_array($extension, ['pdf', 'jpg', 'jpeg', 'png'], true)) {
+            $this->addError('documentFile', 'The document must be a valid PDF, JPG, JPEG, or PNG file.');
+
+            return;
+        }
+
+        $storedName = Str::uuid()->toString().'.'.$extension;
         $disk = (string) config('filesystems.default', 'local');
         $path = $file->storeAs('employee-documents/'.$employee->id, $storedName, $disk);
 
@@ -72,10 +79,11 @@ class EmployeeDetail extends Component
             return;
         }
 
-        $originalName = basename($file->getClientOriginalName());
+        $cleanName = preg_replace('/[\x00-\x1F\x7F]/', '', $file->getClientOriginalName()) ?? '';
+        $originalName = basename(str_replace('\\', '/', $cleanName));
 
         if ($originalName === '') {
-            $originalName = $storedName;
+            $originalName = 'document.'.$extension;
         }
 
         EmployeeDocument::query()->create([

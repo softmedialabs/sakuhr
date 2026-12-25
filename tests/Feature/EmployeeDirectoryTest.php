@@ -488,6 +488,38 @@ class EmployeeDirectoryTest extends TestCase
         Storage::disk('local')->assertMissing($document->file_path);
     }
 
+    public function test_document_upload_rejects_pdf_renamed_to_php_and_oversized_files(): void
+    {
+        Storage::fake('local');
+
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $employee = Employee::factory()->create();
+
+        $pdfBytes = "%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n";
+        $disguisedPdf = UploadedFile::fake()->createWithContent('shell.php', $pdfBytes);
+
+        Livewire::actingAs($admin)
+            ->test(EmployeeDetail::class, ['employee' => $employee])
+            ->set('documentType', 'contract')
+            ->set('documentFile', $disguisedPdf)
+            ->call('uploadDocument')
+            ->assertHasErrors(['documentFile']);
+
+        $this->assertSame(0, EmployeeDocument::query()->count());
+        $this->assertSame([], Storage::disk('local')->allFiles('employee-documents/'.$employee->id));
+
+        $oversizedPdf = UploadedFile::fake()->create('too-large.pdf', 5121, 'application/pdf');
+
+        Livewire::actingAs($admin)
+            ->test(EmployeeDetail::class, ['employee' => $employee])
+            ->set('documentType', 'contract')
+            ->set('documentFile', $oversizedPdf)
+            ->call('uploadDocument')
+            ->assertHasErrors(['documentFile']);
+
+        $this->assertSame(0, EmployeeDocument::query()->count());
+    }
+
     public function test_employee_form_renders_extension_slots(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
