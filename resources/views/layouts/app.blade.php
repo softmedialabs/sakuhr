@@ -62,17 +62,26 @@
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
     <div class="flex min-h-screen w-full">
-        <aside class="hidden w-64 shrink-0 flex-col border-r border-border-subtle bg-sidebar lg:flex">
-            <div class="flex h-16 items-center border-b border-border-subtle px-5">
-                <a href="{{ route('dashboard') }}" wire:navigate class="inline-flex min-h-11 items-center gap-2.5 text-base font-semibold tracking-tight text-ink no-underline">
+        <aside class="hidden w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-ink lg:flex">
+            <div class="flex h-16 items-center border-b border-sidebar-border px-5">
+                <a href="{{ route('dashboard') }}" wire:navigate class="inline-flex min-h-11 items-center gap-3 text-base font-bold tracking-tight text-sidebar-ink no-underline">
                     @if ($branding->logoUrl())
                         <img
                             src="{{ $branding->logoUrl() }}"
                             alt="{{ $appName }}"
-                            width="28"
-                            height="28"
-                            class="h-7 w-7 rounded object-contain"
+                            width="32"
+                            height="32"
+                            class="h-8 w-8 rounded-lg object-contain"
                         >
+                    @else
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-primary text-white" aria-hidden="true">
+                            <svg class="h-4.5 w-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="4" width="16" height="16" rx="4"></rect>
+                                <path d="M8.5 12h7"></path>
+                                <path d="M8.5 15.5h4.5"></path>
+                                <path d="M8.5 8.5h7"></path>
+                            </svg>
+                        </span>
                     @endif
                     <span>{{ $appName }}</span>
                 </a>
@@ -80,7 +89,7 @@
 
             <nav aria-label="Primary navigation" class="flex-1 overflow-y-auto px-3 py-5">
                 @foreach ($visibleNavGroups as $groupName => $items)
-                    <div class="{{ $loop->first ? '' : 'mt-6 border-t border-border-subtle pt-5' }}">
+                    <div class="{{ $loop->first ? '' : 'mt-6 pt-1' }}">
                         <p class="mb-2 px-3 text-xs font-medium text-ink-sidebar-muted">
                             {{ $groupName === 'primary' ? 'Workspace' : ucfirst($groupName) }}
                         </p>
@@ -98,102 +107,12 @@
                                         href="{{ $href }}"
                                         wire:navigate
                                         @if ($isActive) aria-current="page" @endif
-                                        class="flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors {{ $isActive ? 'bg-teal-soft text-teal-primary' : 'text-ink hover:bg-surface hover:text-teal-primary' }}"
+                                        class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium {{ $isActive ? 'bg-sidebar-surface text-sidebar-ink' : 'text-sidebar-link hover:bg-sidebar-hover hover:text-sidebar-ink' }}"
                                     >
-                                        @if ($icon === 'dashboard')
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-                                                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-                                                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                                                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-                                            </svg>
-                                        @elseif ($icon === 'clock')
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <circle cx="12" cy="12" r="9"></circle>
-                                                <path d="M12 7v5l3 2"></path>
-                                            </svg>
-                                        @elseif ($icon === 'attendance')
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <rect x="4" y="4" width="16" height="16" rx="2"></rect>
-                                                <path d="M8 10h8M8 14h5"></path>
-                                            </svg>
-                                        @elseif ($icon === 'employees')
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <circle cx="9" cy="8" r="3"></circle>
-                                                <path d="M3 19a6 6 0 0 1 12 0"></path>
-                                                <path d="M16 11a3 3 0 1 0 0-6"></path>
-                                                <path d="M18 19a5 5 0 0 0-3-4.5"></path>
-                                            </svg>
-                                        @elseif ($icon === 'departments')
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <rect x="9" y="3" width="6" height="5" rx="1"></rect>
-                                                <rect x="3" y="16" width="6" height="5" rx="1"></rect>
-                                                <rect x="15" y="16" width="6" height="5" rx="1"></rect>
-                                                <path d="M12 8v4M6 16v-4h12v4"></path>
-                                            </svg>
-                                        @elseif ($icon === 'positions')
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <rect x="3" y="7" width="18" height="13" rx="2"></rect>
-                                                <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                                            </svg>
-                                        @elseif ($icon === 'settings')
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <path d="M4 21V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"></path>
-                                                <path d="M2 21h20"></path>
-                                                <path d="M9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4"></path>
-                                            </svg>
-                                        @elseif ($icon === 'schedule')
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <circle cx="12" cy="12" r="9"></circle>
-                                                <path d="M12 7v5l3 2"></path>
-                                            </svg>
-                                        @elseif ($icon === 'calendar')
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
-                                                <path d="M3 10h18M8 3v4M16 3v4"></path>
-                                            </svg>
-                                        @elseif ($icon === 'leave')
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
-                                                <path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"></path>
-                                            </svg>
-                                        @elseif ($icon === 'approvals')
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <circle cx="12" cy="12" r="9"></circle>
-                                                <path d="M8.5 12.5l2.5 2.5 4.5-5"></path>
-                                            </svg>
-                                        @elseif ($icon === 'payslip')
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <path d="M6 3h12a1 1 0 0 1 1 1v17l-3.5-2-3.5 2-3.5-2-3.5 2V4a1 1 0 0 1 1-1z"></path>
-                                                <path d="M9 8h6M9 12h6M9 16h3"></path>
-                                            </svg>
-                                        @elseif ($icon === 'payroll')
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
-                                                <circle cx="12" cy="12" r="3"></circle>
-                                                <path d="M6 12h.01M18 12h.01"></path>
-                                            </svg>
-                                        @elseif ($icon === 'components')
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"></path>
-                                                <path d="M4 12l8 4.5 8-4.5"></path>
-                                                <path d="M4 16.5L12 21l8-4.5"></path>
-                                            </svg>
-                                        @elseif ($icon === 'key')
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <circle cx="8" cy="12" r="4"></circle>
-                                                <path d="M12 12h9"></path>
-                                                <path d="M18 12v3"></path>
-                                                <path d="M21 12v2"></path>
-                                            </svg>
-                                        @else
-                                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                <circle cx="12" cy="12" r="9"></circle>
-                                                <path d="M12 10v6"></path>
-                                                <path d="M12 7h.01"></path>
-                                            </svg>
-                                        @endif
-                                        <span>{{ $item['label'] ?? $item['key'] }}</span>
+                                        <span class="{{ $isActive ? 'text-sidebar-active' : 'text-ink-sidebar-muted' }}">
+                                            @include('partials.nav-icon', ['name' => $icon])
+                                        </span>
+                                        <span class="truncate">{{ $item['label'] ?? $item['key'] }}</span>
                                     </a>
                                 </li>
                             @endforeach
@@ -202,33 +121,40 @@
                 @endforeach
             </nav>
 
-            <div class="border-t border-border-subtle p-4">
+            <div class="border-t border-sidebar-border p-4">
                 {{ $slots->render('app.sidebar.footer') }}
 
-                <div class="flex items-center gap-3">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-primary text-xs font-semibold text-white" aria-hidden="true">
-                        {{ $initials !== '' ? $initials : 'U' }}
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-medium text-ink">{{ $userName }}</p>
-                        <p class="truncate text-xs text-ink-sidebar-muted">{{ ucfirst($userRole) }}</p>
+                <div class="rounded-xl bg-sidebar-hover p-3">
+                    <div class="flex items-center gap-3">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-primary text-xs font-bold text-white" aria-hidden="true">
+                            {{ $initials !== '' ? $initials : 'U' }}
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-semibold text-sidebar-ink">{{ $userName }}</p>
+                            <p class="truncate text-xs text-ink-sidebar-muted">{{ ucfirst($userRole) }}</p>
+                        </div>
                     </div>
-                </div>
 
-                <form method="POST" action="{{ route('logout') }}" class="mt-3">
-                    @csrf
-                    <button
-                        type="submit"
-                        class="flex min-h-10 w-full items-center justify-center rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm font-medium text-ink transition-colors hover:border-teal-primary hover:text-teal-primary active:bg-teal-soft"
-                    >
-                        Sign out
-                    </button>
-                </form>
+                    <form method="POST" action="{{ route('logout') }}" class="mt-3">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-sidebar-border bg-sidebar px-3 py-1.5 text-xs font-semibold text-sidebar-link hover:border-sidebar-active/50 hover:text-sidebar-ink"
+                        >
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                <path d="M16 17l5-5-5-5"></path>
+                                <path d="M21 12H9"></path>
+                            </svg>
+                            <span>Sign out</span>
+                        </button>
+                    </form>
+                </div>
             </div>
         </aside>
 
         <div class="flex min-w-0 flex-1 flex-col">
-            <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-border-subtle bg-surface px-4 sm:px-6 lg:px-8">
+            <header class="sticky top-0 z-20 flex h-16 items-center justify-between gap-4 border-b border-border-subtle bg-surface/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
                 <div class="flex min-w-0 items-center gap-3">
                     <button
                         type="button"
@@ -236,21 +162,40 @@
                         aria-expanded="false"
                         aria-controls="mobile-nav-dialog"
                         aria-label="Open navigation"
-                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border-subtle bg-surface text-ink hover:border-teal-primary hover:text-teal-primary lg:hidden"
+                        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-subtle bg-surface text-ink hover:border-teal-primary hover:text-teal-primary lg:hidden"
                     >
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                            <path d="M4 6h16"></path>
-                            <path d="M4 12h16"></path>
-                            <path d="M4 18h16"></path>
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                            <path d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
                     </button>
 
-                    <span class="truncate text-sm font-semibold text-ink lg:hidden">{{ $appName }}</span>
+                    <span class="truncate text-sm font-bold text-ink lg:hidden">{{ $appName }}</span>
+
+                    <div class="hidden min-w-0 items-center gap-2 text-sm lg:flex">
+                        <span class="text-ink-muted">{{ $appName }}</span>
+                        <span class="text-border-subtle" aria-hidden="true">/</span>
+                        <span class="truncate font-semibold text-ink">{{ $pageHeading }}</span>
+                    </div>
                 </div>
 
                 <div class="flex shrink-0 items-center gap-3">
                     {{ $slots->render('app.header.actions') }}
-                    <span class="hidden text-xs font-medium text-ink-muted sm:inline">{{ ucfirst($userRole) }} account</span>
+
+                    @if (Route::has('attendance.clock') && ! request()->routeIs('attendance.clock'))
+                        <a
+                            href="{{ route('attendance.clock') }}"
+                            wire:navigate
+                            class="hidden min-h-9 items-center gap-2 rounded-lg bg-teal-soft px-3 py-1.5 text-xs font-semibold text-teal-hover hover:bg-teal-border/40 sm:inline-flex"
+                        >
+                            @include('partials.nav-icon', ['name' => 'clock', 'class' => 'h-3.5 w-3.5'])
+                            <span>Clock In / Out</span>
+                        </a>
+                    @endif
+
+                    <span class="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-surface-subtle px-2.5 py-1 text-xs font-semibold text-ink-muted">
+                        <span class="h-1.5 w-1.5 rounded-full bg-teal-primary" aria-hidden="true"></span>
+                        <span>{{ ucfirst($userRole) }}</span>
+                    </span>
                 </div>
             </header>
 
@@ -276,27 +221,34 @@
     <dialog
         id="mobile-nav-dialog"
         aria-label="Mobile navigation"
-        class="mobile-nav-dialog m-0 h-full max-h-full w-72 max-w-[85vw] bg-sidebar p-0 text-ink shadow-xl"
+        class="mobile-nav-dialog m-0 h-full max-h-full w-72 max-w-[85vw] border-r border-sidebar-border bg-sidebar p-0 text-sidebar-ink shadow-xl"
     >
         <div class="flex h-full flex-col">
-            <div class="flex h-16 items-center justify-between border-b border-border-subtle px-4">
-                <span class="text-base font-semibold text-ink">{{ $appName }}</span>
+            <div class="flex h-16 items-center justify-between border-b border-sidebar-border px-4">
+                <span class="inline-flex items-center gap-2.5 text-base font-bold text-sidebar-ink">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-primary text-white" aria-hidden="true">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="4" width="16" height="16" rx="4"></rect>
+                            <path d="M8.5 12h7M8.5 15.5h4.5M8.5 8.5h7"></path>
+                        </svg>
+                    </span>
+                    <span>{{ $appName }}</span>
+                </span>
                 <button
                     type="button"
                     id="mobile-nav-close"
                     aria-label="Close navigation"
-                    class="inline-flex h-11 w-11 items-center justify-center rounded-md border border-border-subtle bg-surface text-ink hover:border-teal-primary hover:text-teal-primary"
+                    class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-sidebar-border bg-sidebar-hover text-sidebar-ink hover:border-sidebar-active/60"
                 >
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                        <path d="M6 6l12 12"></path>
-                        <path d="M18 6l-12 12"></path>
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6l-12 12"></path>
                     </svg>
                 </button>
             </div>
 
             <nav aria-label="Mobile navigation links" class="flex-1 overflow-y-auto px-3 py-5">
                 @foreach ($visibleNavGroups as $groupName => $items)
-                    <div class="{{ $loop->first ? '' : 'mt-6 border-t border-border-subtle pt-5' }}">
+                    <div class="{{ $loop->first ? '' : 'mt-6 pt-1' }}">
                         <p class="mb-2 px-3 text-xs font-medium text-ink-sidebar-muted">
                             {{ $groupName === 'primary' ? 'Workspace' : ucfirst($groupName) }}
                         </p>
@@ -307,6 +259,7 @@
                                     $activePattern = is_string($item['active'] ?? null) ? $item['active'] : $routeName;
                                     $href = route($routeName);
                                     $isActive = request()->routeIs($activePattern);
+                                    $icon = (string) ($item['icon'] ?? '');
                                 @endphp
                                 <li>
                                     <a
@@ -314,9 +267,12 @@
                                         wire:navigate
                                         data-mobile-nav-link
                                         @if ($isActive) aria-current="page" @endif
-                                        class="flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium {{ $isActive ? 'bg-teal-soft text-teal-primary' : 'text-ink hover:bg-surface hover:text-teal-primary' }}"
+                                        class="flex min-h-11 items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium {{ $isActive ? 'bg-sidebar-surface text-sidebar-ink' : 'text-sidebar-link hover:bg-sidebar-hover hover:text-sidebar-ink' }}"
                                     >
-                                        <span>{{ $item['label'] ?? $item['key'] }}</span>
+                                        <span class="{{ $isActive ? 'text-sidebar-active' : 'text-ink-sidebar-muted' }}">
+                                            @include('partials.nav-icon', ['name' => $icon])
+                                        </span>
+                                        <span class="truncate">{{ $item['label'] ?? $item['key'] }}</span>
                                     </a>
                                 </li>
                             @endforeach
@@ -325,19 +281,21 @@
                 @endforeach
             </nav>
 
-            <div class="border-t border-border-subtle p-4">
-                <p class="truncate text-sm font-medium text-ink">{{ $userName }}</p>
-                <p class="truncate text-xs text-ink-sidebar-muted">{{ ucfirst($userRole) }}</p>
+            <div class="border-t border-sidebar-border p-4">
+                <div class="rounded-xl bg-sidebar-hover p-3">
+                    <p class="truncate text-sm font-semibold text-sidebar-ink">{{ $userName }}</p>
+                    <p class="truncate text-xs text-ink-sidebar-muted">{{ ucfirst($userRole) }}</p>
 
-                <form method="POST" action="{{ route('logout') }}" class="mt-3">
-                    @csrf
-                    <button
-                        type="submit"
-                        class="flex min-h-11 w-full items-center justify-center rounded-md border border-border-subtle bg-surface px-3 py-2 text-sm font-medium text-ink hover:border-teal-primary hover:text-teal-primary"
-                    >
-                        Sign out
-                    </button>
-                </form>
+                    <form method="POST" action="{{ route('logout') }}" class="mt-3">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="flex min-h-11 w-full items-center justify-center rounded-lg border border-sidebar-border bg-sidebar px-3 py-2 text-xs font-semibold text-sidebar-link hover:border-sidebar-active/50 hover:text-sidebar-ink"
+                        >
+                            Sign out
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </dialog>
