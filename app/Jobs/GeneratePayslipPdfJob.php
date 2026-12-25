@@ -108,8 +108,12 @@ class GeneratePayslipPdfJob implements ShouldQueue
             $payslip->generated_at = $generatedAt;
             $payslip->save();
         } catch (Throwable $exception) {
-            if ($storage->exists($path)) {
-                $storage->delete($path);
+            try {
+                if ($storage->exists($path)) {
+                    $storage->delete($path);
+                }
+            } catch (Throwable) {
+                // Keep the original persistence exception unmasked.
             }
 
             throw $exception;

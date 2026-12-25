@@ -6,9 +6,12 @@ use App\Contracts\PayrollCalculatorContract;
 use App\Models\Attendance;
 use App\Models\Employee;
 use App\Models\EmployeeSalaryComponent;
+use App\Models\Holiday;
 use App\Models\LeaveRequest;
 use App\Models\PayrollPeriod;
 use App\Models\SalaryComponent;
+use App\Models\WorkSchedule;
+use App\Support\LeaveDayCalculator;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -149,8 +152,8 @@ class FlatPayrollCalculator implements PayrollCalculatorContract
             ->groupBy('status')
             ->pluck('aggregate', 'status');
 
-        $periodStart = CarbonImmutable::parse($startDate)->startOfDay();
-        $periodEnd = CarbonImmutable::parse($endDate)->startOfDay();
+        $periodStart = CarbonImmutable::parse($startDate, 'UTC')->startOfDay();
+        $periodEnd = CarbonImmutable::parse($endDate, 'UTC')->startOfDay();
         $unpaidLeaveDays = 0;
 
         $unpaidLeaves = LeaveRequest::query()
@@ -163,9 +166,25 @@ class FlatPayrollCalculator implements PayrollCalculatorContract
             ->whereDate('end_date', '>=', $startDate)
             ->get(['start_date', 'end_date', 'total_days']);
 
+        $schedule = null;
+        $holidayDates = [];
+
+        if ($unpaidLeaves->isNotEmpty()) {
+            $schedule = WorkSchedule::query()->where('is_active', true)->first();
+
+            if ($schedule instanceof WorkSchedule) {
+                $holidayDates = Holiday::query()
+                    ->whereDate('date', '>=', $startDate)
+                    ->whereDate('date', '<=', $endDate)
+                    ->pluck('date')
+                    ->map(fn (mixed $date): string => $this->toDateString($date))
+                    ->all();
+            }
+        }
+
         foreach ($unpaidLeaves as $leaveRequest) {
-            $requestStart = CarbonImmutable::parse($this->toDateString($leaveRequest->getAttribute('start_date')))->startOfDay();
-            $requestEnd = CarbonImmutable::parse($this->toDateString($leaveRequest->getAttribute('end_date')))->startOfDay();
+            $requestStart = CarbonImmutable::parse($this->toDateString($leaveRequest->getAttribute('start_date')), 'UTC')->startOfDay();
+            $requestEnd = CarbonImmutable::parse($this->toDateString($leaveRequest->getAttribute('end_date')), 'UTC')->startOfDay();
 
             if ($requestStart->gte($periodStart) && $requestEnd->lte($periodEnd)) {
                 $unpaidLeaveDays += (int) $leaveRequest->total_days;
@@ -175,7 +194,13 @@ class FlatPayrollCalculator implements PayrollCalculatorContract
 
             $overlapStart = $requestStart->gt($periodStart) ? $requestStart : $periodStart;
             $overlapEnd = $requestEnd->lt($periodEnd) ? $requestEnd : $periodEnd;
-            $overlapDays = (int) $overlapStart->diffInDays($overlapEnd) + 1;
+
+            if ($schedule instanceof WorkSchedule) {
+                $overlapDays = array_sum(LeaveDayCalculator::splitByYear($overlapStart, $overlapEnd, $schedule, $holidayDates));
+            } else {
+                $overlapDays = (int) $overlapStart->diffInDays($overlapEnd) + 1;
+            }
+
             $unpaidLeaveDays += min($overlapDays, (int) $leaveRequest->total_days);
         }
 

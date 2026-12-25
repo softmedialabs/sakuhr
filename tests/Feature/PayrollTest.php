@@ -21,6 +21,7 @@ use App\Models\PayrollPeriod;
 use App\Models\Payslip;
 use App\Models\SalaryComponent;
 use App\Models\User;
+use App\Models\WorkSchedule;
 use App\Services\PayrollService;
 use App\Support\Extensions\Defaults\FlatPayrollCalculator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -606,5 +607,86 @@ class PayrollTest extends TestCase
             ->assertSee('Finalized');
 
         $this->assertSame('finalized', $period->fresh()?->status);
+    }
+
+    public function test_payslip_detail_rejects_sub_cent_adjustment_amount(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $employee = Employee::factory()->create([
+            'basic_salary' => '5000000.00',
+            'employment_status' => 'active',
+            'join_date' => '2026-01-01',
+        ]);
+
+        $period = app(PayrollService::class)->generateDraft(2026, 12);
+        $payslip = Payslip::query()
+            ->where('payroll_period_id', $period->id)
+            ->where('employee_id', $employee->id)
+            ->firstOrFail();
+
+        Livewire::actingAs($admin)
+            ->test(PayslipDetail::class, ['payslip' => $payslip])
+            ->set('adjustmentName', 'Tiny Rounding')
+            ->set('adjustmentType', 'earning')
+            ->set('adjustmentAmount', '0.004')
+            ->call('addAdjustment')
+            ->assertHasErrors(['adjustmentAmount']);
+
+        $this->assertSame('0.00', (string) $payslip->fresh()?->earnings_total);
+    }
+
+    public function test_cross_period_unpaid_leave_counts_working_days_only(): void
+    {
+        WorkSchedule::factory()->create([
+            'work_days' => [1, 2, 3, 4, 5],
+            'is_active' => true,
+        ]);
+
+        $employee = Employee::factory()->create([
+            'basic_salary' => '5000000.00',
+            'employment_status' => 'active',
+            'join_date' => '2026-01-01',
+        ]);
+
+        $october = PayrollPeriod::factory()->create([
+            'year' => 2026,
+            'month' => 10,
+            'start_date' => '2026-10-01',
+            'end_date' => '2026-10-31',
+            'status' => 'draft',
+        ]);
+
+        $november = PayrollPeriod::factory()->create([
+            'year' => 2026,
+            'month' => 11,
+            'start_date' => '2026-11-01',
+            'end_date' => '2026-11-30',
+            'status' => 'draft',
+        ]);
+
+        $unpaidType = LeaveType::factory()->create([
+            'name' => 'Unpaid Leave',
+            'code' => 'UNPAID',
+            'is_paid' => false,
+        ]);
+
+        // Fri 2026-10-30 through Mon 2026-11-02 spans Sat/Sun; only 1 working day falls in each month.
+        LeaveRequest::factory()->create([
+            'employee_id' => $employee->id,
+            'leave_type_id' => $unpaidType->id,
+            'start_date' => '2026-10-30',
+            'end_date' => '2026-11-02',
+            'total_days' => 2,
+            'status' => 'approved',
+        ]);
+
+        $calculator = app(FlatPayrollCalculator::class);
+        $octoberResult = $calculator->calculate($employee, $october);
+        $novemberResult = $calculator->calculate($employee, $november);
+
+        $this->assertSame(1, $octoberResult['attendance_summary']['unpaid_leave_days']);
+        $this->assertSame(1, $novemberResult['attendance_summary']['unpaid_leave_days']);
+        $this->assertSame('5000000.00', $octoberResult['net_salary']);
+        $this->assertSame('5000000.00', $novemberResult['net_salary']);
     }
 }

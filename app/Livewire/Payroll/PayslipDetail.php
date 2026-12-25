@@ -11,6 +11,7 @@ use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -63,7 +64,7 @@ class PayslipDetail extends Component
         ], [
             'adjustmentName' => ['required', 'string', 'max:120'],
             'adjustmentType' => ['required', 'string', 'in:earning,deduction'],
-            'adjustmentAmount' => ['required', 'numeric', 'gt:0', 'max:999999999999.99'],
+            'adjustmentAmount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:999999999999.99'],
         ])->validate();
 
         $payslip = Payslip::query()->findOrFail($this->payslipId);
@@ -76,6 +77,21 @@ class PayslipDetail extends Component
             ]);
         } catch (DomainException $exception) {
             $this->errorMessage = $exception->getMessage();
+
+            return;
+        } catch (ValidationException $exception) {
+            foreach ($exception->errors() as $field => $messages) {
+                $targetField = match ($field) {
+                    'name' => 'adjustmentName',
+                    'type' => 'adjustmentType',
+                    'amount' => 'adjustmentAmount',
+                    default => $field,
+                };
+
+                foreach ($messages as $message) {
+                    $this->addError($targetField, $message);
+                }
+            }
 
             return;
         }

@@ -121,7 +121,7 @@
                                     @if ($isManual && is_string($item['id'] ?? null))
                                         <button
                                             type="button"
-                                            wire:click="removeAdjustment('{{ $item['id'] }}')"
+                                            wire:click="removeAdjustment({{ \Illuminate\Support\Js::from($item['id']) }})"
                                             wire:confirm="Remove this manual adjustment?"
                                             wire:loading.attr="disabled"
                                             class="inline-flex min-h-9 items-center rounded-md border border-border-subtle px-3 py-1.5 text-xs font-medium text-status-absent hover:border-status-absent disabled:opacity-60"
@@ -184,7 +184,7 @@
                                         @if ($isManual && is_string($item['id'] ?? null))
                                             <button
                                                 type="button"
-                                                wire:click="removeAdjustment('{{ $item['id'] }}')"
+                                                wire:click="removeAdjustment({{ \Illuminate\Support\Js::from($item['id']) }})"
                                                 wire:confirm="Remove this manual adjustment?"
                                                 wire:loading.attr="disabled"
                                                 class="inline-flex min-h-9 items-center rounded-md border border-border-subtle px-3 py-1.5 text-xs font-medium text-status-absent hover:border-status-absent disabled:opacity-60"
