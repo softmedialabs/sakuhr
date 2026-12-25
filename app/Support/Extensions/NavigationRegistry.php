@@ -28,7 +28,7 @@ class NavigationRegistry
     }
 
     /**
-     * Return all registered navigation groups with items sorted ascending by order.
+     * Return all registered navigation groups with items (and nested children) sorted ascending by order.
      *
      * @return array<string, list<array<string, mixed>>>
      */
@@ -37,13 +37,34 @@ class NavigationRegistry
         $sorted = [];
 
         foreach ($this->groups as $group => $items) {
-            $list = array_values($items);
-
-            usort($list, fn (array $a, array $b): int => ($a['order'] ?? 100) <=> ($b['order'] ?? 100));
-
-            $sorted[$group] = $list;
+            $sorted[$group] = $this->sortItems(array_values($items));
         }
 
         return $sorted;
+    }
+
+    /**
+     * Recursively sort navigation items and any nested children by ascending order.
+     *
+     * @param  list<array<string, mixed>>  $items
+     * @return list<array<string, mixed>>
+     */
+    protected function sortItems(array $items): array
+    {
+        foreach ($items as &$item) {
+            $children = $item['children'] ?? null;
+
+            if (is_array($children) && $children !== []) {
+                /** @var list<array<string, mixed>> $childList */
+                $childList = array_values(array_filter($children, 'is_array'));
+                $item['children'] = $this->sortItems($childList);
+            }
+        }
+
+        unset($item);
+
+        usort($items, fn (array $a, array $b): int => ($a['order'] ?? 100) <=> ($b['order'] ?? 100));
+
+        return $items;
     }
 }

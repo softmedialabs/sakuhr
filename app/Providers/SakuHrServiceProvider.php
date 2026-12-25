@@ -100,165 +100,237 @@ class SakuHrServiceProvider extends ServiceProvider
         ]);
 
         $navigation->register('primary', [
-            'key' => 'clock-in-out',
-            'label' => 'Clock In / Out',
-            'route' => 'attendance.clock',
-            'icon' => 'clock',
-            'order' => 15,
-            'ability' => 'record',
-            'ability_target' => Attendance::class,
-        ]);
-
-        $navigation->register('primary', [
-            'key' => 'attendance',
+            'key' => 'attendance-group',
             'label' => 'Attendance',
-            'route' => 'attendance.index',
-            'active' => 'attendance.index',
-            'icon' => 'attendance',
-            'order' => 18,
-            'ability' => 'viewAny',
-            'ability_target' => Attendance::class,
-        ]);
-
-        $navigation->register('primary', [
-            'key' => 'employees',
-            'label' => 'Employees',
-            'route' => 'employees.index',
-            'active' => 'employees.*',
-            'icon' => 'employees',
+            'icon' => 'clock',
             'order' => 20,
-            'ability' => 'viewAny',
-            'ability_target' => Employee::class,
+            'children' => [
+                [
+                    'key' => 'clock-in-out',
+                    'label' => 'Clock In / Out',
+                    'route' => 'attendance.clock',
+                    'active' => 'attendance.clock',
+                    'icon' => 'clock',
+                    'order' => 10,
+                    'ability' => 'record',
+                    'ability_target' => Attendance::class,
+                ],
+                [
+                    'key' => 'attendance-log',
+                    'label' => 'Attendance Log',
+                    'route' => 'attendance.index',
+                    'active' => 'attendance.index',
+                    'icon' => 'attendance',
+                    'order' => 20,
+                    'ability' => 'viewAny',
+                    'ability_target' => Attendance::class,
+                ],
+            ],
         ]);
 
         $navigation->register('primary', [
-            'key' => 'leave-requests',
-            'label' => 'Leave Requests',
-            'route' => 'leave.index',
-            'active' => 'leave.index',
+            'key' => 'leave-group',
+            'label' => 'Leave',
             'icon' => 'leave',
-            'order' => 22,
-            'ability' => 'viewAny',
-            'ability_target' => LeaveRequest::class,
-        ]);
-
-        $navigation->register('primary', [
-            'key' => 'leave-approvals',
-            'label' => 'Leave Approvals',
-            'route' => 'leave.approvals',
-            'active' => 'leave.approvals',
-            'icon' => 'approvals',
-            'order' => 24,
-            'ability' => 'reviewLeaveApprovals',
-        ]);
-
-        $navigation->register('primary', [
-            'key' => 'my-payslips',
-            'label' => 'My Payslips',
-            'route' => 'payroll.my-payslips',
-            'active' => 'payroll.my-payslips',
-            'icon' => 'payslip',
-            'order' => 26,
-        ]);
-
-        $navigation->register('payroll', [
-            'key' => 'payroll-periods',
-            'label' => 'Payroll Periods',
-            'route' => 'payroll.periods',
-            'active' => 'payroll.periods',
-            'icon' => 'payroll',
-            'order' => 28,
-            'ability' => 'managePayroll',
-            'ability_target' => PayrollPeriod::class,
-        ]);
-
-        $navigation->register('payroll', [
-            'key' => 'salary-components',
-            'label' => 'Salary Components',
-            'route' => 'payroll.components',
-            'active' => 'payroll.components',
-            'icon' => 'components',
-            'order' => 29,
-            'ability' => 'managePayroll',
-            'ability_target' => PayrollPeriod::class,
-        ]);
-
-        $navigation->register('organization', [
-            'key' => 'departments',
-            'label' => 'Departments',
-            'route' => 'organization.departments',
-            'icon' => 'departments',
             'order' => 30,
-            'ability' => 'manageSettings',
-            'ability_target' => CompanySetting::class,
+            'children' => [
+                [
+                    'key' => 'leave-requests',
+                    'label' => 'Leave Requests',
+                    'route' => 'leave.index',
+                    'active' => 'leave.index',
+                    'icon' => 'leave',
+                    'order' => 10,
+                    'ability' => 'viewAny',
+                    'ability_target' => LeaveRequest::class,
+                ],
+                [
+                    'key' => 'leave-create',
+                    'label' => 'Request Leave',
+                    'route' => 'leave.create',
+                    'active' => 'leave.create',
+                    'icon' => 'calendar',
+                    'order' => 20,
+                    'ability' => 'create',
+                    'ability_target' => LeaveRequest::class,
+                ],
+                [
+                    'key' => 'leave-approvals',
+                    'label' => 'Approvals',
+                    'route' => 'leave.approvals',
+                    'active' => 'leave.approvals',
+                    'icon' => 'approvals',
+                    'order' => 30,
+                    'ability' => 'reviewLeaveApprovals',
+                ],
+                [
+                    'key' => 'leave-config',
+                    'label' => 'Configuration',
+                    'icon' => 'settings',
+                    'order' => 40,
+                    'children' => [
+                        [
+                            'key' => 'leave-types',
+                            'label' => 'Leave Types',
+                            'route' => 'leave.types',
+                            'active' => 'leave.types',
+                            'order' => 10,
+                            'ability' => 'manageSettings',
+                            'ability_target' => CompanySetting::class,
+                        ],
+                        [
+                            'key' => 'leave-balances',
+                            'label' => 'Leave Balances',
+                            'route' => 'leave.balances',
+                            'active' => 'leave.balances',
+                            'order' => 20,
+                            'ability' => 'manageSettings',
+                            'ability_target' => CompanySetting::class,
+                        ],
+                    ],
+                ],
+            ],
         ]);
 
-        $navigation->register('organization', [
-            'key' => 'positions',
-            'label' => 'Job positions',
-            'route' => 'organization.positions',
-            'icon' => 'positions',
+        $navigation->register('primary', [
+            'key' => 'payroll-group',
+            'label' => 'Payroll',
+            'icon' => 'payroll',
             'order' => 40,
-            'ability' => 'manageSettings',
-            'ability_target' => CompanySetting::class,
+            'children' => [
+                [
+                    'key' => 'my-payslips',
+                    'label' => 'My Payslips',
+                    'route' => 'payroll.my-payslips',
+                    'active' => 'payroll.my-payslips',
+                    'icon' => 'payslip',
+                    'order' => 10,
+                ],
+                [
+                    'key' => 'payroll-admin',
+                    'label' => 'Administration',
+                    'icon' => 'components',
+                    'order' => 20,
+                    'children' => [
+                        [
+                            'key' => 'payroll-periods',
+                            'label' => 'Payroll Periods',
+                            'route' => 'payroll.periods',
+                            'active' => 'payroll.periods',
+                            'order' => 10,
+                            'ability' => 'managePayroll',
+                            'ability_target' => PayrollPeriod::class,
+                        ],
+                        [
+                            'key' => 'salary-components',
+                            'label' => 'Salary Components',
+                            'route' => 'payroll.components',
+                            'active' => 'payroll.components',
+                            'order' => 20,
+                            'ability' => 'managePayroll',
+                            'ability_target' => PayrollPeriod::class,
+                        ],
+                    ],
+                ],
+            ],
         ]);
 
-        $navigation->register('settings', [
-            'key' => 'company-settings',
-            'label' => 'Company',
-            'route' => 'settings.company',
-            'icon' => 'settings',
+        $navigation->register('primary', [
+            'key' => 'org-group',
+            'label' => 'Org',
+            'icon' => 'employees',
             'order' => 50,
-            'ability' => 'manageSettings',
-            'ability_target' => CompanySetting::class,
+            'children' => [
+                [
+                    'key' => 'employees',
+                    'label' => 'Employees',
+                    'route' => 'employees.index',
+                    'active' => 'employees.*',
+                    'icon' => 'employees',
+                    'order' => 10,
+                    'ability' => 'viewAny',
+                    'ability_target' => Employee::class,
+                ],
+                [
+                    'key' => 'org-structure',
+                    'label' => 'Structure',
+                    'icon' => 'departments',
+                    'order' => 20,
+                    'children' => [
+                        [
+                            'key' => 'departments',
+                            'label' => 'Departments',
+                            'route' => 'organization.departments',
+                            'active' => 'organization.departments',
+                            'order' => 10,
+                            'ability' => 'manageSettings',
+                            'ability_target' => CompanySetting::class,
+                        ],
+                        [
+                            'key' => 'positions',
+                            'label' => 'Job Positions',
+                            'route' => 'organization.positions',
+                            'active' => 'organization.positions',
+                            'order' => 20,
+                            'ability' => 'manageSettings',
+                            'ability_target' => CompanySetting::class,
+                        ],
+                    ],
+                ],
+            ],
         ]);
 
-        $navigation->register('settings', [
-            'key' => 'work-schedules',
-            'label' => 'Work schedules',
-            'route' => 'settings.schedules',
-            'icon' => 'schedule',
-            'order' => 60,
-            'ability' => 'manageSettings',
-            'ability_target' => CompanySetting::class,
-        ]);
-
-        $navigation->register('settings', [
-            'key' => 'holidays',
-            'label' => 'Holidays',
-            'route' => 'settings.holidays',
-            'icon' => 'calendar',
-            'order' => 70,
-            'ability' => 'manageSettings',
-            'ability_target' => CompanySetting::class,
-        ]);
-
-        $navigation->register('settings', [
-            'key' => 'leave-types',
-            'label' => 'Leave Types',
-            'route' => 'leave.types',
-            'icon' => 'leave',
-            'order' => 75,
-            'ability' => 'manageSettings',
-            'ability_target' => CompanySetting::class,
-        ]);
-
-        $navigation->register('settings', [
-            'key' => 'leave-balances',
-            'label' => 'Leave Balances',
-            'route' => 'leave.balances',
-            'icon' => 'calendar',
-            'order' => 80,
-            'ability' => 'manageSettings',
-            'ability_target' => CompanySetting::class,
+        $navigation->register('system', [
+            'key' => 'settings-group',
+            'label' => 'Settings',
+            'icon' => 'settings',
+            'order' => 10,
+            'children' => [
+                [
+                    'key' => 'company-settings',
+                    'label' => 'Company',
+                    'route' => 'settings.company',
+                    'active' => 'settings.company',
+                    'icon' => 'settings',
+                    'order' => 10,
+                    'ability' => 'manageSettings',
+                    'ability_target' => CompanySetting::class,
+                ],
+                [
+                    'key' => 'time-policy',
+                    'label' => 'Time & Calendar',
+                    'icon' => 'calendar',
+                    'order' => 20,
+                    'children' => [
+                        [
+                            'key' => 'work-schedules',
+                            'label' => 'Work Schedules',
+                            'route' => 'settings.schedules',
+                            'active' => 'settings.schedules',
+                            'order' => 10,
+                            'ability' => 'manageSettings',
+                            'ability_target' => CompanySetting::class,
+                        ],
+                        [
+                            'key' => 'holidays',
+                            'label' => 'Holidays',
+                            'route' => 'settings.holidays',
+                            'active' => 'settings.holidays',
+                            'order' => 20,
+                            'ability' => 'manageSettings',
+                            'ability_target' => CompanySetting::class,
+                        ],
+                    ],
+                ],
+            ],
         ]);
 
         $navigation->register('system', [
             'key' => 'api-tokens',
-            'label' => 'API Tokens',
+            'label' => 'Tokens',
             'route' => 'profile.tokens',
             'icon' => 'key',
-            'order' => 90,
+            'order' => 20,
         ]);
 
         $navigation->register('system', [
@@ -266,7 +338,7 @@ class SakuHrServiceProvider extends ServiceProvider
             'label' => 'About',
             'route' => 'about',
             'icon' => 'info',
-            'order' => 100,
+            'order' => 30,
         ]);
     }
 }
