@@ -101,7 +101,7 @@
         @keydown.window.meta.k.prevent="openSearch()"
         @keydown.window.escape="closeSearch()"
     >
-        <aside class="sticky top-0 hidden h-screen w-[76px] shrink-0 flex-col items-center justify-between border-r border-base-300 bg-base-100 py-4 lg:flex" aria-label="Main modules">
+        <aside class="sticky top-0 hidden h-screen w-[92px] shrink-0 flex-col items-center justify-between border-r border-base-300 bg-base-100 py-4 lg:flex" aria-label="Main modules">
             <div class="flex w-full flex-col items-center gap-4">
                 <a
                     href="{{ route('dashboard') }}"
@@ -133,21 +133,21 @@
                                 @click="togglePanel(@js($key))"
                                 :aria-expanded="(activePanel === @js($key)).toString()"
                                 aria-controls="sub-sidebar"
-                                class="flex w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2.5 text-[11px] font-medium transition-colors"
+                                class="flex w-full flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2.5 text-[11px] font-medium transition-colors"
                                 :class="activePanel === @js($key) || @js($isCurrent) ? 'bg-teal-soft text-primary' : 'text-ink-muted hover:bg-base-200 hover:text-base-content'"
                             >
-                                @include('partials.nav-icon', ['name' => $icon, 'class' => 'h-5 w-5'])
-                                <span class="w-full truncate text-center leading-tight">{{ $item['label'] }}</span>
+                                @include('partials.nav-icon', ['name' => $icon, 'class' => 'h-6 w-6'])
+                                <span class="text-center leading-tight whitespace-nowrap">{{ $item['label'] }}</span>
                             </button>
                         @else
                             <a
                                 href="{{ $item['href'] }}"
                                 wire:navigate
                                 @if ($isCurrent) aria-current="page" @endif
-                                class="flex w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2.5 text-[11px] font-medium no-underline transition-colors {{ $isCurrent ? 'bg-teal-soft text-primary' : 'text-ink-muted hover:bg-base-200 hover:text-base-content' }}"
+                                class="flex w-full flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2.5 text-[11px] font-medium no-underline transition-colors {{ $isCurrent ? 'bg-teal-soft text-primary' : 'text-ink-muted hover:bg-base-200 hover:text-base-content' }}"
                             >
-                                @include('partials.nav-icon', ['name' => $icon, 'class' => 'h-5 w-5'])
-                                <span class="w-full truncate text-center leading-tight">{{ $item['label'] }}</span>
+                                @include('partials.nav-icon', ['name' => $icon, 'class' => 'h-6 w-6'])
+                                <span class="text-center leading-tight whitespace-nowrap">{{ $item['label'] }}</span>
                             </a>
                         @endif
                     @endforeach
@@ -168,21 +168,21 @@
                             @click="togglePanel(@js($key))"
                             :aria-expanded="(activePanel === @js($key)).toString()"
                             aria-controls="sub-sidebar"
-                            class="flex w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2.5 text-[11px] font-medium transition-colors"
+                            class="flex w-full flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2.5 text-[11px] font-medium transition-colors"
                             :class="activePanel === @js($key) || @js($isCurrent) ? 'bg-teal-soft text-primary' : 'text-ink-muted hover:bg-base-200 hover:text-base-content'"
                         >
-                            @include('partials.nav-icon', ['name' => $icon, 'class' => 'h-5 w-5'])
-                            <span class="w-full truncate text-center leading-tight">{{ $item['label'] }}</span>
+                            @include('partials.nav-icon', ['name' => $icon, 'class' => 'h-6 w-6'])
+                            <span class="text-center leading-tight whitespace-nowrap">{{ $item['label'] }}</span>
                         </button>
                     @else
                         <a
                             href="{{ $item['href'] }}"
                             wire:navigate
                             @if ($isCurrent) aria-current="page" @endif
-                            class="flex w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2.5 text-[11px] font-medium no-underline transition-colors {{ $isCurrent ? 'bg-teal-soft text-primary' : 'text-ink-muted hover:bg-base-200 hover:text-base-content' }}"
+                            class="flex w-full flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-2.5 text-[11px] font-medium no-underline transition-colors {{ $isCurrent ? 'bg-teal-soft text-primary' : 'text-ink-muted hover:bg-base-200 hover:text-base-content' }}"
                         >
-                            @include('partials.nav-icon', ['name' => $icon, 'class' => 'h-5 w-5'])
-                            <span class="w-full truncate text-center leading-tight">{{ $item['label'] }}</span>
+                            @include('partials.nav-icon', ['name' => $icon, 'class' => 'h-6 w-6'])
+                            <span class="text-center leading-tight whitespace-nowrap">{{ $item['label'] }}</span>
                         </a>
                     @endif
                 @endforeach
