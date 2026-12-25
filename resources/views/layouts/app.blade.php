@@ -396,8 +396,8 @@
                 </div>
             </header>
 
-            <main id="main-content" tabindex="-1" class="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
-                <div class="mx-auto w-full max-w-[1320px]">
+            <main id="main-content" tabindex="-1" class="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-6 lg:py-6">
+                <div class="w-full">
                     @hasSection('content')
                         @yield('content')
                     @else
@@ -406,8 +406,8 @@
                 </div>
             </main>
 
-            <footer class="border-t border-base-300/80 bg-base-100 px-4 py-4 text-xs text-ink-muted sm:px-6 lg:px-8">
-                <div class="mx-auto flex max-w-[1320px] flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <footer class="border-t border-base-300/80 bg-base-100 px-4 py-4 text-xs text-ink-muted sm:px-6 lg:px-6">
+                <div class="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>{!! $branding->attributionHtml() !!}</div>
                     <div>{{ $slots->render('app.footer') }}</div>
                 </div>
